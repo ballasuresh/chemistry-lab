@@ -17,9 +17,9 @@ export const shell = {
   ),
   homeTitle: L("Choose a subject", "ఒక సబ్జెక్టు ఎంచుకోండి", "एक विषय चुनें"),
   homeLead: L(
-    "Chemistry, Mathematics, or Physics. Every lab uses the same 4 steps.",
-    "రసాయన శాస్త్రం, గణితం లేదా భౌతిక శాస్త్రం. ప్రతి ప్రయోగం ఒకే 4 దశలు.",
-    "रसायन, गणित या भौतिकी। हर प्रयोग वही 4 चरण।",
+    "Pick a subject. Every lab walks you through Guess, Try it, Why, then a short quiz.",
+    "ఒక సబ్జెక్టు ఎంచుకోండి. ప్రతి ప్రయోగం ఊహ, ప్రయత్నం, ఎందుకు, తర్వాత చిన్న క్విజ్.",
+    "एक विषय चुनें। हर प्रयोग में अंदाज़, करके देखो, क्यों, फिर छोटी क्विज़।",
   ),
   allSubjects: L("All subjects", "అన్ని సబ్జెక్టులు", "सभी विषय"),
   subjectName: {

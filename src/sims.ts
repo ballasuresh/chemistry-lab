@@ -1,5 +1,7 @@
 import type { LabId, Lang, LiveView, Meter, Stat } from "./types";
+import { isExtraLab } from "./types";
 import { labs } from "./i18n";
+import { createExtraSim, extraApply, extraLiveView, extraProof, type ExtraSim } from "./sims-extra";
 import { t } from "./util";
 
 export type FibreId = "cotton" | "wool" | "nylon" | "polyester" | "plastic";
@@ -62,7 +64,8 @@ export type AnySim =
   | DisplacementSim
   | FuelsSim
   | CombustionSim
-  | ElectrolyteSim;
+  | ElectrolyteSim
+  | ExtraSim;
 
 const REACTIVITY: Record<MetalId, number> = { zn: 4, fe: 3, cu: 2, ag: 1 };
 const ION: Record<SolutionId, MetalId> = { cuso4: "cu", feso4: "fe", znso4: "zn" };
@@ -96,6 +99,7 @@ const FRACTIONS = [
 ];
 
 export function createSim(lab: LabId): AnySim {
+  if (isExtraLab(lab)) return createExtraSim(lab);
   switch (lab) {
     case "fibres":
       return { fibre: "cotton", wet: 0, stretch: 0, heat: 0, soaked: {}, heated: {} };
@@ -160,6 +164,7 @@ export function fuelReserves(years: number): { coal: number; oil: number; gas: n
 }
 
 export function proofReady(lab: LabId, sim: AnySim): boolean {
+  if (isExtraLab(lab)) return extraProof(lab, sim as ExtraSim);
   switch (lab) {
     case "fibres": {
       const s = sim as FibresSim;
@@ -193,6 +198,7 @@ export function proofReady(lab: LabId, sim: AnySim): boolean {
 }
 
 export function applyAction(lab: LabId, sim: AnySim, action: string, value?: number | string): AnySim {
+  if (isExtraLab(lab)) return extraApply(lab, sim as ExtraSim, action, value);
   switch (lab) {
     case "fibres": {
       const s = { ...(sim as FibresSim), soaked: { ...(sim as FibresSim).soaked }, heated: { ...(sim as FibresSim).heated } };
@@ -298,6 +304,7 @@ export function applyAction(lab: LabId, sim: AnySim, action: string, value?: num
 }
 
 export function stepSim(lab: LabId, sim: AnySim, dt: number): AnySim {
+  if (isExtraLab(lab)) return sim;
   switch (lab) {
     case "fibres": {
       const s = { ...(sim as FibresSim) };
@@ -386,6 +393,8 @@ function metersFor(lab: LabId, sim: AnySim, lang: Lang): Meter[] {
         { id: "plate", label: t(copy.controls.plating, lang), ratio: s.plate, tone: "heat" },
       ];
     }
+    default:
+      return [];
   }
 }
 
@@ -445,6 +454,8 @@ function statsFor(lab: LabId, sim: AnySim, lang: Lang): Stat[] {
         { id: "plate", label: t(copy.controls.plating, lang), value: `${Math.round(s.plate * 100)}%` },
       ];
     }
+    default:
+      return [];
   }
 }
 
@@ -479,6 +490,8 @@ function explainFor(lab: LabId, sim: AnySim, lang: Lang): string {
       const c = s.power ? CONDUCT[s.liquid] : 0;
       return c >= 0.2 ? t(copy.explains.glow, lang) : t(copy.explains.dark, lang);
     }
+    default:
+      return "";
   }
 }
 
@@ -534,10 +547,13 @@ function formulaLive(lab: LabId, sim: AnySim): string {
       const s = sim as FibresSim;
       return `${s.fibre} · water ${Math.round(ABSORB[s.fibre] * 100)}%`;
     }
+    default:
+      return "";
   }
 }
 
 export function liveView(lab: LabId, sim: AnySim, lang: Lang): LiveView {
+  if (isExtraLab(lab)) return extraLiveView(lab, sim as ExtraSim, lang);
   return {
     status: statusFor(lab, sim, lang),
     stats: statsFor(lab, sim, lang),

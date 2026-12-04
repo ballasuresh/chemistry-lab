@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { LabId } from "./types";
+import { isExtraLab } from "./types";
 import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, RustingSim } from "./sims";
+import { drawExtra2d, EXTRA_FRAMING, extraScene } from "./scenes-extra";
 import { absorbOf, conducts, doesReact, fuelReserves, rustAmount } from "./sims";
 import { prefersReducedMotion } from "./util";
 
@@ -23,6 +25,7 @@ const FRAMING: Record<LabId, Frame> = {
   fuels: { radius: 4.0, phi: 1.14, theta: 0.48, lookY: 0.52 },
   electrolyte: { radius: 3.25, phi: 1.06, theta: 0.5, lookY: 0.5 },
   fibres: { radius: 3.45, phi: 1.1, theta: 0.46, lookY: 0.44 },
+  ...EXTRA_FRAMING,
 };
 
 function disposeObject(object: THREE.Object3D): void {
@@ -888,9 +891,25 @@ const BUILDERS: Record<LabId, () => SceneApi> = {
   fuels: fuelsScene,
   electrolyte: electrolyteScene,
   fibres: fibresScene,
+  percent: () => extraScene("percent"),
+  interest: () => extraScene("interest"),
+  proportion: () => extraScene("proportion"),
+  mensuration: () => extraScene("mensuration"),
+  graph: () => extraScene("graph"),
+  exponents: () => extraScene("exponents"),
+  pressure: () => extraScene("pressure"),
+  friction: () => extraScene("friction"),
+  sound: () => extraScene("sound"),
+  light: () => extraScene("light"),
+  charge: () => extraScene("charge"),
+  speed: () => extraScene("speed"),
 };
 
 function draw2d(ctx: CanvasRenderingContext2D, w: number, h: number, lab: LabId, sim: AnySim): void {
+  if (isExtraLab(lab)) {
+    drawExtra2d(ctx, w, h, lab, sim);
+    return;
+  }
   ctx.clearRect(0, 0, w, h);
   const g = ctx.createRadialGradient(w * 0.5, h * 0.2, 10, w * 0.5, h * 0.6, w * 0.7);
   g.addColorStop(0, "#ffffff");

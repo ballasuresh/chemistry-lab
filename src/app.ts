@@ -1,9 +1,10 @@
 import { labs, shell } from "./i18n";
 import { applyAction, createSim, liveView, stepSim } from "./sims";
 import type { AnySim } from "./sims";
-import type { LabId, Lang, LessonState, ProgressMap } from "./types";
-import { isLabId, isLang, loadLang, loadProgress, minutesSince, report, saveLang, saveProgress, t } from "./util";
-import { renderHeader, renderHub, renderPanel, scoreOf, todoState } from "./ui";
+import type { LabId, Lang, LessonState, ProgressMap, SubjectId } from "./types";
+import { subjectOf } from "./types";
+import { isLabId, isLang, isSubject, loadLang, loadProgress, minutesSince, report, saveLang, saveProgress, t } from "./util";
+import { renderHeader, renderHome, renderHub, renderPanel, scoreOf, todoState } from "./ui";
 import { Viewport } from "./viewport";
 
 function freshLesson(labId: LabId): LessonState {
@@ -19,15 +20,20 @@ function freshLesson(labId: LabId): LessonState {
 export function startApp(root: HTMLElement): void {
   let lang: Lang = loadLang(window.location.search);
   let progress: ProgressMap = loadProgress();
+  let subject: SubjectId | null = null;
   let lesson: LessonState | null = null;
   let sim: AnySim | null = null;
   let pending: string | null = null;
   let startedAt = Date.now();
   const params = new URLSearchParams(window.location.search);
   const initialLab = params.get("lab");
+  const initialSubject = params.get("subject");
   if (isLabId(initialLab)) {
+    subject = subjectOf(initialLab);
     lesson = freshLesson(initialLab);
     sim = createSim(initialLab);
+  } else if (isSubject(initialSubject)) {
+    subject = initialSubject;
   }
 
   root.innerHTML = `
@@ -53,25 +59,64 @@ export function startApp(root: HTMLElement): void {
     paint(true);
   };
 
-  const openLab = (id: LabId) => {
+  const openLab = (id: LabId, push = true) => {
+    subject = subjectOf(id);
     lesson = freshLesson(id);
     sim = createSim(id);
     pending = null;
     startedAt = Date.now();
-    const url = new URL(window.location.href);
-    url.searchParams.set("lab", id);
-    window.history.pushState({ lab: id }, "", url);
-    report("started", { lab: id, grade: 8 });
+    if (push) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("subject", subject);
+      url.searchParams.set("lab", id);
+      window.history.pushState({ lab: id, subject }, "", url);
+    }
+    report("started", { lab: id, subject, grade: 8 });
     paint(true);
   };
 
-  const goHub = () => {
+  const openSubject = (id: SubjectId, push = true) => {
+    subject = id;
     lesson = null;
     sim = null;
     pending = null;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("lab");
-    window.history.pushState({}, "", url);
+    if (push) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("subject", id);
+      url.searchParams.delete("lab");
+      window.history.pushState({ subject: id }, "", url);
+    }
+    paint(true);
+  };
+
+  const goHome = (push = true) => {
+    subject = null;
+    lesson = null;
+    sim = null;
+    pending = null;
+    if (push) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("lab");
+      url.searchParams.delete("subject");
+      window.history.pushState({}, "", url);
+    }
+    paint(true);
+  };
+
+  const goHub = (push = true) => {
+    if (!subject) {
+      goHome(push);
+      return;
+    }
+    lesson = null;
+    sim = null;
+    pending = null;
+    if (push) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("subject", subject);
+      url.searchParams.delete("lab");
+      window.history.pushState({ subject }, "", url);
+    }
     paint(true);
   };
 
@@ -79,7 +124,7 @@ export function startApp(root: HTMLElement): void {
     document.documentElement.lang = lang;
     const copy = lesson ? labs[lesson.labId] : null;
     document.title = copy ? `${tBrand()} — ${tTitle(copy)}` : `${tBrand()} — ${shell.classBand[lang]}`;
-    header.innerHTML = renderHeader(lang, lesson);
+    header.innerHTML = renderHeader(lang, lesson, subject);
     if (!lesson || !sim) {
       viewport?.dispose();
       viewport = null;
@@ -87,7 +132,7 @@ export function startApp(root: HTMLElement): void {
       lastPanelLab = null;
       lastPanelPhase = null;
       main.className = "";
-      main.innerHTML = renderHub(lang, progress);
+      main.innerHTML = subject ? renderHub(lang, progress, subject) : renderHome(lang, progress);
       return;
     }
     if (!main.querySelector(".stage")) {
@@ -140,7 +185,7 @@ export function startApp(root: HTMLElement): void {
   }
 
   function tBrand(): string {
-    return lang === "te" ? "రసాయన ప్రయోగశాల" : lang === "hi" ? "रसायन प्रयोगशाला" : "Chemistry Lab";
+    return t(shell.brand, lang);
   }
   function tTitle(copy: (typeof labs)[LabId]): string {
     return copy.title[lang];
@@ -202,8 +247,17 @@ export function startApp(root: HTMLElement): void {
     const option = (node as HTMLElement).dataset.option;
     const value = (node as HTMLElement).dataset.value;
 
+    if (action === "home") {
+      goHome();
+      return;
+    }
     if (action === "hub") {
       goHub();
+      return;
+    }
+    const subjectPick = (node as HTMLElement).dataset.subject ?? null;
+    if (action === "subject" && isSubject(subjectPick)) {
+      openSubject(subjectPick);
       return;
     }
     if (action === "open" && isLabId(value ?? (node as HTMLElement).dataset.lab ?? null)) {
@@ -263,8 +317,7 @@ export function startApp(root: HTMLElement): void {
       openLab(lesson.labId);
       return;
     }
-    const simActions = ["soak", "stretch", "heat", "salt", "dip", "light", "cover", "uncover", "inner", "middle", "outer", "power", "plate", "reset", "fibre", "metal", "solution", "liquid"];
-    if (action && simActions.includes(action)) {
+    if (action && (lesson.phase === "test" || lesson.phase === "prove")) {
       sim = applyAction(lesson.labId, sim, action, value);
       viewport?.setSim(sim);
       paint(true);
@@ -275,23 +328,34 @@ export function startApp(root: HTMLElement): void {
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || !lesson || !sim) return;
     const action = target.dataset.action;
+    if (!action || target.type !== "range") return;
+    sim = applyAction(lesson.labId, sim, action, Number(target.value));
+    viewport?.setSim(sim);
     if (action === "days" || action === "years" || action === "temp") {
-      sim = applyAction(lesson.labId, sim, action, Number(target.value));
-      viewport?.setSim(sim);
       const label =
         action === "days" ? main.querySelector("#air-label") : action === "years" ? main.querySelector("#years-label") : main.querySelector("#temp-label");
       if (label) {
         label.textContent =
           action === "temp" ? `${Math.round(Number(target.value))} °C` : action === "years" ? `${Math.round(Number(target.value))}` : Number(target.value).toFixed(1);
       }
-      updateLive();
+    } else if (target.dataset.readout) {
+      const readout = main.querySelector(`#${target.dataset.readout}`);
+      if (readout) {
+        const step = Number(target.step);
+        const amount = Number(target.value);
+        readout.textContent = Number.isInteger(step) ? String(Math.round(amount)) : amount.toFixed(1);
+      }
     }
+    updateLive();
   });
 
   window.addEventListener("popstate", () => {
-    const lab = new URLSearchParams(window.location.search).get("lab");
-    if (isLabId(lab)) openLab(lab);
-    else goHub();
+    const next = new URLSearchParams(window.location.search);
+    const lab = next.get("lab");
+    const picked = next.get("subject");
+    if (isLabId(lab)) openLab(lab, false);
+    else if (isSubject(picked)) openSubject(picked, false);
+    else goHome(false);
   });
 
   let last = performance.now();

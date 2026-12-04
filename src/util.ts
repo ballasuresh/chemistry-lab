@@ -1,5 +1,5 @@
-import type { LabId, Lang, Text } from "./types";
-import { LAB_IDS } from "./types";
+import type { LabId, Lang, SubjectId, Text } from "./types";
+import { LAB_IDS, SUBJECT_IDS } from "./types";
 
 export function L(en: string, te: string, hi: string): Text {
   return { en, te, hi };
@@ -38,6 +38,10 @@ export function isLabId(value: string | null): value is LabId {
 
 export function isLang(value: string | null): value is Lang {
   return value === "en" || value === "te" || value === "hi";
+}
+
+export function isSubject(value: string | null): value is SubjectId {
+  return !!value && (SUBJECT_IDS as readonly string[]).includes(value);
 }
 
 const LANG_KEY = "chemistry-lab-lang";

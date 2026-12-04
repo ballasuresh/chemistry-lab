@@ -1,10 +1,13 @@
 import { CHOICE_IDS, CORRECT, QUIZ_ANSWERS, labs, shell } from "./i18n";
 import type { LabCopy } from "./i18n";
-import type { LabId, Lang, LessonState, LiveView, Phase, ProgressMap } from "./types";
-import { LAB_IDS } from "./types";
+import type { LabId, Lang, LessonState, LiveView, Phase, ProgressMap, SubjectId } from "./types";
+import { isExtraLab, labsFor } from "./types";
 import { esc, fill, t } from "./util";
 import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, LiquidId, MetalId, RustingSim, SolutionId } from "./sims";
 import { conducts } from "./sims";
+import { EXTRA_POSTERS } from "./i18n-extra";
+import { extraTodos, type ExtraSim } from "./sims-extra";
+import { extraTestControls } from "./ui-extra";
 
 const PHASES = ["predict", "test", "prove", "quiz"] as const;
 
@@ -15,11 +18,13 @@ const POSTERS: Record<LabId, string> = {
   fuels: "/images/poster-fuels.jpg",
   combustion: "/images/poster-flame.jpg",
   electrolyte: "/images/poster-electro.jpg",
+  ...EXTRA_POSTERS,
 };
 
 type TodoId = keyof typeof shell.todos;
 
 export function todoState(labId: LabId, sim: AnySim): { id: TodoId; done: boolean }[] {
+  if (isExtraLab(labId)) return extraTodos(labId, sim as ExtraSim);
   switch (labId) {
     case "fibres": {
       const s = sim as FibresSim;
@@ -63,6 +68,8 @@ export function todoState(labId: LabId, sim: AnySim): { id: TodoId; done: boolea
         { id: "insulate", done: no },
       ];
     }
+    default:
+      return [];
   }
 }
 
@@ -83,7 +90,7 @@ function helpFor(phase: Phase, lang: Lang): string {
   return t(shell.coachDone, lang);
 }
 
-export function renderHeader(lang: Lang, lesson: LessonState | null): string {
+export function renderHeader(lang: Lang, lesson: LessonState | null, subject: SubjectId | null): string {
   const copy = lesson ? labs[lesson.labId] : null;
   const steps = `<ol class="steps" aria-label="${esc(t(shell.howTitle, lang))}">
         ${PHASES.map((phase, i) => {
@@ -93,13 +100,22 @@ export function renderHeader(lang: Lang, lesson: LessonState | null): string {
           return `<li${on ? ` class="${on}"` : ""}${current ? ' aria-current="step"' : ""}><span class="num">${i + 1}</span>${esc(t(shell.steps[phase], lang))}</li>`;
         }).join("")}
       </ol>`;
-  const title = copy ? t(copy.title, lang) : t(shell.hubTitle, lang);
-  const grade = copy ? `${t(copy.chapter, lang)} · ${t(shell.classBand, lang)}` : t(shell.hubKicker, lang);
+  const title = copy ? t(copy.title, lang) : subject ? t(shell.subjectName[subject], lang) : t(shell.homeTitle, lang);
+  const grade = copy
+    ? `${t(copy.chapter, lang)} · ${t(shell.classBand, lang)}`
+    : subject
+      ? `${t(shell.classBand, lang)} · ${t(shell.hubKicker, lang)}`
+      : t(shell.classBand, lang);
+  const back = lesson
+    ? `<button type="button" class="back-link" data-action="hub">${esc(t(shell.back, lang))}</button>`
+    : subject
+      ? `<button type="button" class="back-link" data-action="home">${esc(t(shell.allSubjects, lang))}</button>`
+      : "";
   return `
     <div class="brand-row">
       <div>
         <p class="series">${esc(t(shell.series, lang))}</p>
-        <p class="brand"><button type="button" class="brand-link" data-action="hub">${esc(t(shell.brand, lang))}</button></p>
+        <p class="brand"><button type="button" class="brand-link" data-action="home">${esc(t(shell.brand, lang))}</button></p>
       </div>
       <div class="langs" role="group" aria-label="${esc(t(shell.a11y.language, lang))}">
         <button type="button" data-lang="en" aria-pressed="${lang === "en"}" aria-label="${esc(t(shell.langFull.en, lang))}">${esc(t(shell.langNames.en, lang))}</button>
@@ -109,7 +125,7 @@ export function renderHeader(lang: Lang, lesson: LessonState | null): string {
     </div>
     <div class="title-row">
       <div>
-        ${lesson ? `<button type="button" class="back-link" data-action="hub">${esc(t(shell.back, lang))}</button>` : ""}
+        ${back}
         <h1>${esc(title)}</h1>
         <p class="grade">${esc(grade)}</p>
       </div>
@@ -125,10 +141,37 @@ function badge(progress: ProgressMap, id: LabId, lang: Lang): string {
   return `<span class="badge">${esc(t(shell.notStarted, lang))}</span>`;
 }
 
-export function renderHub(lang: Lang, progress: ProgressMap): string {
-  const doneCount = LAB_IDS.filter((id) => progress[id]?.completed).length;
-  const firstOpen = LAB_IDS.find((id) => !progress[id]?.completed) ?? LAB_IDS[0];
-  const cards = LAB_IDS.map((id, i) => {
+export function renderHome(lang: Lang, progress: ProgressMap): string {
+  const cards = (["chemistry", "maths", "physics"] as const)
+    .map((id) => {
+      const ids = labsFor(id);
+      const done = ids.filter((lab) => progress[lab]?.completed).length;
+      return `
+        <button type="button" class="subject-card ${id}" data-action="subject" data-subject="${id}">
+          <p class="chapter">${esc(t(shell.classBand, lang))}</p>
+          <h2>${esc(t(shell.subjectName[id], lang))}</h2>
+          <p class="job-line">${esc(t(shell.subjectLead[id], lang))}</p>
+          <div class="card-foot">
+            <span class="badge">${esc(fill(t(shell.labsDone, lang), { done, total: ids.length }))}</span>
+            <span class="card-cta">${esc(t(shell.open, lang))}</span>
+          </div>
+        </button>`;
+    })
+    .join("");
+  return `
+    <div class="hub">
+      <section class="hub-progress">
+        <p class="lead">${esc(t(shell.homeLead, lang))}</p>
+      </section>
+      <div class="subject-grid">${cards}</div>
+    </div>`;
+}
+
+export function renderHub(lang: Lang, progress: ProgressMap, subject: SubjectId): string {
+  const ids = labsFor(subject);
+  const doneCount = ids.filter((id) => progress[id]?.completed).length;
+  const firstOpen = ids.find((id) => !progress[id]?.completed) ?? ids[0];
+  const cards = ids.map((id, i) => {
     const lab = labs[id];
     const start = id === firstOpen && !progress[id]?.completed;
     const done = Boolean(progress[id]?.completed);
@@ -152,8 +195,8 @@ export function renderHub(lang: Lang, progress: ProgressMap): string {
     <div class="hub">
       <section class="hub-progress">
         <p class="lead">${esc(t(shell.hubLead, lang))}</p>
-        <p class="labs-done">${esc(fill(t(shell.labsDone, lang), { done: doneCount }))}</p>
-        <div class="hub-meter" role="meter" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${doneCount}" aria-label="${esc(fill(t(shell.labsDone, lang), { done: doneCount }))}"><span style="width:${(doneCount / 6) * 100}%"></span></div>
+        <p class="labs-done">${esc(fill(t(shell.labsDone, lang), { done: doneCount, total: ids.length }))}</p>
+        <div class="hub-meter" role="meter" aria-valuemin="0" aria-valuemax="${ids.length}" aria-valuenow="${doneCount}" aria-label="${esc(fill(t(shell.labsDone, lang), { done: doneCount, total: ids.length }))}"><span style="width:${(doneCount / ids.length) * 100}%"></span></div>
       </section>
       <div class="lab-grid">${cards}</div>
     </div>
@@ -199,6 +242,7 @@ function chip(id: string, label: string, selected: boolean, action: string): str
 }
 
 function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
+  if (isExtraLab(labId)) return extraTestControls(labId, sim as ExtraSim, lang);
   const copy = labs[labId];
   const c = copy.controls;
   switch (labId) {
@@ -284,6 +328,8 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
           <button type="button" data-action="plate">${esc(t(c.plate, lang))}</button>
         </div>`;
     }
+    default:
+      return "";
   }
 }
 

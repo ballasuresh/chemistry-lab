@@ -1,0 +1,515 @@
+import * as THREE from "three";
+import type { AnySim } from "./sims";
+import {
+  boxArea,
+  boxVolume,
+  powerValue,
+  pressureValue,
+  profitPercent,
+  simpleInterest,
+  slideOf,
+  speedOf,
+  type ChargeSim,
+  type ExponentSim,
+  type FrictionSim,
+  type GraphSim,
+  type InterestSim,
+  type LightSim,
+  type MensurationSim,
+  type PercentSim,
+  type PressureSim,
+  type ProportionSim,
+  type SoundSim,
+  type SpeedSim,
+} from "./sims-extra";
+import type { ExtraLabId } from "./types";
+
+const TEAL = 0x2a8090;
+
+export interface ExtraScene {
+  group: THREE.Group;
+  update: (sim: AnySim, time: number) => void;
+}
+
+export const EXTRA_FRAMING: Record<ExtraLabId, { radius: number; phi: number; theta: number; lookY: number }> = {
+  percent: { radius: 3.4, phi: 1.08, theta: 0.46, lookY: 0.46 },
+  interest: { radius: 3.4, phi: 1.08, theta: 0.42, lookY: 0.5 },
+  proportion: { radius: 3.6, phi: 1.1, theta: 0.4, lookY: 0.48 },
+  mensuration: { radius: 3.5, phi: 1.05, theta: 0.55, lookY: 0.5 },
+  graph: { radius: 3.5, phi: 1.12, theta: 0.35, lookY: 0.55 },
+  exponents: { radius: 3.5, phi: 1.08, theta: 0.4, lookY: 0.48 },
+  pressure: { radius: 3.4, phi: 1.06, theta: 0.48, lookY: 0.42 },
+  friction: { radius: 3.6, phi: 1.12, theta: 0.2, lookY: 0.4 },
+  sound: { radius: 3.6, phi: 1.08, theta: 0.3, lookY: 0.5 },
+  light: { radius: 3.5, phi: 1.05, theta: 0.6, lookY: 0.5 },
+  charge: { radius: 3.4, phi: 1.08, theta: 0.2, lookY: 0.5 },
+  speed: { radius: 3.7, phi: 1.14, theta: 0.25, lookY: 0.42 },
+};
+
+function matte(color: number): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.05 });
+}
+
+function metal(color = TEAL): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.7 });
+}
+
+function solid(color: number, emissive = 0x000000): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: emissive ? 0.45 : 0, roughness: 0.45 });
+}
+
+function stage(): THREE.Group {
+  const group = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(2.5, 48), matte(0xd7f3f7));
+  disc.rotation.x = -Math.PI / 2;
+  disc.receiveShadow = true;
+  const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.2), matte(0xf7fcfd));
+  table.position.y = 0.08;
+  table.castShadow = true;
+  table.receiveShadow = true;
+  group.add(disc, table);
+  return group;
+}
+
+function bar(color: number, w = 0.28): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 1, w), solid(color));
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function stand(mesh: THREE.Mesh, scaleY: number, base = 0.12): void {
+  mesh.scale.y = scaleY;
+  mesh.position.y = base + scaleY / 2;
+}
+
+function tag(): { sprite: THREE.Sprite; set: (text: string) => void } {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  const texture = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
+  sprite.scale.set(1.35, 0.26, 1);
+  let last = "";
+  return {
+    sprite,
+    set(text: string) {
+      if (!ctx || text === last) return;
+      last = text;
+      ctx.clearRect(0, 0, 512, 96);
+      ctx.fillStyle = "#1a6574";
+      ctx.fillRect(12, 14, 488, 68);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 36px Tomorrow, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 256, 48);
+      texture.needsUpdate = true;
+    },
+  };
+}
+
+function percentScene(): ExtraScene {
+  const group = stage();
+  const cp = bar(0xc45a1a);
+  const sp = bar(0x2f6b45);
+  cp.position.set(-0.38, 0.12, 0);
+  sp.position.set(0.38, 0.12, 0);
+  const label = tag();
+  label.sprite.position.set(0, 1.45, 0);
+  group.add(cp, sp, label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as PercentSim;
+      stand(cp, Math.max(0.08, s.cp / 180));
+      stand(sp, Math.max(0.08, s.sp / 180));
+      const gain = profitPercent(s);
+      (sp.material as THREE.MeshStandardMaterial).color.setHex(gain >= 0 ? 0x2f6b45 : 0xb54824);
+      label.set(`${gain > 0 ? "Profit" : gain < 0 ? "Loss" : "Even"} ${Math.abs(gain).toFixed(0)}%`);
+    },
+  };
+}
+
+function interestScene(): ExtraScene {
+  const group = stage();
+  const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 1, 24), metal(0xe0b04a));
+  stack.position.set(0, 0.12, 0);
+  stack.castShadow = true;
+  const label = tag();
+  label.sprite.position.set(0, 1.55, 0);
+  group.add(stack, label.sprite);
+  return {
+    group,
+    update(sim, time) {
+      const s = sim as InterestSim;
+      const si = simpleInterest(s);
+      stand(stack, 0.35 + si / s.principal);
+      stack.rotation.y = time * 0.25;
+      label.set(`₹${Math.round(s.principal + si)}`);
+    },
+  };
+}
+
+function proportionScene(): ExtraScene {
+  const group = stage();
+  const people: THREE.Mesh[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    const person = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, 4, 8), matte(TEAL));
+    person.position.set(-1.05 + i * 0.16, 0.28, 0.15);
+    person.castShadow = true;
+    group.add(person);
+    people.push(person);
+  }
+  const result = bar(0xc45a1a, 0.22);
+  result.position.set(0, 0.12, -0.28);
+  const label = tag();
+  label.sprite.position.set(0, 1.5, 0);
+  group.add(result, label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as ProportionSim;
+      people.forEach((person, i) => {
+        person.visible = i < s.count;
+      });
+      const value = s.mode === "direct" ? s.count / 12 : Math.min(1, 2 / s.count);
+      stand(result, 0.2 + value * 1.1);
+      (result.material as THREE.MeshStandardMaterial).color.setHex(s.mode === "direct" ? 0x2a7ca8 : 0xc45a1a);
+      label.set(s.mode === "direct" ? `₹${20 * s.count}` : `${(24 / s.count).toFixed(1)} days`);
+    },
+  };
+}
+
+function mensurationScene(): ExtraScene {
+  const group = stage();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), solid(0x34acc4));
+  box.position.set(0, 0.55, 0);
+  box.castShadow = true;
+  const label = tag();
+  label.sprite.position.set(0, 1.55, 0);
+  group.add(box, label.sprite);
+  return {
+    group,
+    update(sim, time) {
+      const s = sim as MensurationSim;
+      box.scale.set(0.28 * s.length, 0.28 * s.height, 0.28 * s.breadth);
+      box.position.y = 0.12 + box.scale.y / 2;
+      box.rotation.y = time * 0.2;
+      label.set(`V ${boxVolume(s)}  ·  A ${boxArea(s)}`);
+    },
+  };
+}
+
+function graphScene(): ExtraScene {
+  const group = stage();
+  const axisX = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.03, 0.03), matte(0x1a5562));
+  const axisY = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.4, 0.03), matte(0x1a5562));
+  axisX.position.set(0, 0.7, 0);
+  axisY.position.set(0, 0.7, 0);
+  const dots: THREE.Mesh[] = [];
+  for (let i = 0; i < 5; i += 1) {
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), solid(0xc45a1a, 0xc45a1a));
+    group.add(dot);
+    dots.push(dot);
+  }
+  const label = tag();
+  label.sprite.position.set(0, 1.6, 0);
+  group.add(axisX, axisY, label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as GraphSim;
+      dots.forEach((dot, i) => {
+        const x = i - 2;
+        const y = s.slope * x + s.intercept;
+        dot.position.set(x * 0.32, 0.7 + y * 0.16, 0.04);
+      });
+      label.set(`y = ${s.slope}x + ${s.intercept}`);
+    },
+  };
+}
+
+function exponentScene(): ExtraScene {
+  const group = stage();
+  const cubes: THREE.Mesh[] = [];
+  for (let i = 0; i < 16; i += 1) {
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), solid(0x34acc4));
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    cube.position.set(-0.36 + col * 0.22, 0.22 + row * 0.2, 0);
+    cube.castShadow = true;
+    group.add(cube);
+    cubes.push(cube);
+  }
+  const label = tag();
+  label.sprite.position.set(0, 1.45, 0);
+  group.add(label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as ExponentSim;
+      const value = powerValue(s);
+      cubes.forEach((cube, i) => {
+        cube.visible = i < Math.min(16, value);
+      });
+      label.set(`${s.base}^${s.power} = ${value}`);
+    },
+  };
+}
+
+function pressureScene(): ExtraScene {
+  const group = stage();
+  const foam = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.7), matte(0xf4efe4));
+  foam.position.set(0, 0.26, 0);
+  foam.castShadow = true;
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 24), metal(0x8d949c));
+  foot.position.set(0, 0.5, 0);
+  foot.castShadow = true;
+  const label = tag();
+  label.sprite.position.set(0, 1.25, 0);
+  group.add(foam, foot, label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as PressureSim;
+      const p = pressureValue(s);
+      const width = 0.35 + s.area / 28;
+      foot.scale.set(width, 1, width);
+      foam.scale.y = Math.max(0.25, 1.15 - p / 35);
+      foam.position.y = 0.16 + 0.12 * foam.scale.y;
+      foot.position.y = foam.position.y + 0.16 * foam.scale.y;
+      label.set(`${p.toFixed(1)} N/cm²`);
+    },
+  };
+}
+
+function frictionScene(): ExtraScene {
+  const group = stage();
+  const road = new THREE.Mesh(new THREE.BoxGeometry(2, 0.06, 0.55), matte(0xc8d4d8));
+  road.position.set(0, 0.16, 0);
+  const block = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.22), solid(0xc45a1a));
+  block.position.set(-0.7, 0.32, 0);
+  block.castShadow = true;
+  const label = tag();
+  label.sprite.position.set(0, 1.15, 0);
+  group.add(road, block, label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as FrictionSim;
+      const colors = { ice: 0xd7eef8, wood: 0xc4a06a, sand: 0xb54824 };
+      (road.material as THREE.MeshStandardMaterial).color.setHex(colors[s.surface]);
+      block.position.x = -0.75 + slideOf(s) * 1.5;
+      label.set(`${s.surface} · ${Math.round(slideOf(s) * 100)}%`);
+    },
+  };
+}
+
+function soundScene(): ExtraScene {
+  const group = stage();
+  const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 24), metal());
+  speaker.rotation.x = Math.PI / 2;
+  speaker.position.set(-0.85, 0.4, 0);
+  const dots: THREE.Mesh[] = [];
+  for (let i = 0; i < 16; i += 1) {
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), solid(0x2a7ca8, 0x2a7ca8));
+    group.add(dot);
+    dots.push(dot);
+  }
+  const label = tag();
+  label.sprite.position.set(0.2, 1.25, 0);
+  group.add(speaker, label.sprite);
+  return {
+    group,
+    update(sim, time) {
+      const s = sim as SoundSim;
+      speaker.scale.setScalar(0.7 + s.amp / 140);
+      dots.forEach((dot, i) => {
+        const x = -0.35 + i * 0.1;
+        const y = Math.sin(time * (1.2 + s.freq / 280) + i * (0.35 + s.freq / 700)) * (0.08 + s.amp / 280);
+        dot.position.set(x, 0.55 + y, 0);
+      });
+      label.set(`${s.amp} · ${s.freq} Hz`);
+    },
+  };
+}
+
+function lightScene(): ExtraScene {
+  const group = stage();
+  const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 0.7), metal(0xd5eef2));
+  mirror.position.set(0.55, 0.7, 0);
+  const normal = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.02, 0.02), matte(0x1a5562));
+  normal.position.set(0.15, 0.7, 0);
+  const incoming = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.035, 0.035), solid(0x2a7ca8, 0x2a7ca8));
+  const outgoing = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.035, 0.035), solid(0xc45a1a, 0xc45a1a));
+  const label = tag();
+  label.sprite.position.set(-0.15, 1.5, 0);
+  group.add(mirror, normal, incoming, outgoing, label.sprite);
+  return {
+    group,
+    update(sim) {
+      const s = sim as LightSim;
+      const rad = (s.angle * Math.PI) / 180;
+      const reach = 0.42;
+      incoming.rotation.z = rad;
+      outgoing.rotation.z = -rad;
+      incoming.position.set(0.5 - Math.cos(rad) * reach, 0.7 - Math.sin(rad) * reach, 0);
+      outgoing.position.set(0.5 - Math.cos(-rad) * reach, 0.7 - Math.sin(-rad) * reach, 0);
+      label.set(`i = r = ${s.angle}°`);
+    },
+  };
+}
+
+function chargeScene(): ExtraScene {
+  const group = stage();
+  const leftMat = solid(0xc45a1a, 0xc45a1a);
+  const rightMat = solid(0x2a7ca8, 0x2a7ca8);
+  const left = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), leftMat);
+  const right = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), rightMat);
+  left.castShadow = true;
+  right.castShadow = true;
+  left.position.y = 0.48;
+  right.position.y = 0.48;
+  const label = tag();
+  label.sprite.position.set(0, 1.25, 0);
+  group.add(left, right, label.sprite);
+  return {
+    group,
+    update(sim, time) {
+      const s = sim as ChargeSim;
+      const same = s.left === s.right;
+      const gap = same ? 0.62 : 0.32;
+      const bob = Math.sin(time * 2) * 0.02;
+      left.position.x = -gap + bob;
+      right.position.x = gap - bob;
+      leftMat.color.setHex(s.left === "+" ? 0xc45a1a : 0x2a7ca8);
+      rightMat.color.setHex(s.right === "+" ? 0xc45a1a : 0x2a7ca8);
+      label.set(`${s.left}   ${s.right}   ${same ? "repel" : "attract"}`);
+    },
+  };
+}
+
+function speedScene(): ExtraScene {
+  const group = stage();
+  const track = new THREE.Mesh(new THREE.BoxGeometry(2, 0.05, 0.28), matte(0x1a5562));
+  track.position.set(0, 0.16, 0);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 16), solid(0xc45a1a, 0xc45a1a));
+  ball.castShadow = true;
+  const label = tag();
+  label.sprite.position.set(0, 1.15, 0);
+  group.add(track, ball, label.sprite);
+  return {
+    group,
+    update(sim, time) {
+      const s = sim as SpeedSim;
+      const v = speedOf(s);
+      ball.position.set(-0.8 + Math.min(1.6, v / 12), 0.32 + Math.sin(time * (2 + v)) * 0.03, 0);
+      label.set(`${v.toFixed(1)} m/s`);
+    },
+  };
+}
+
+const BUILD: Record<ExtraLabId, () => ExtraScene> = {
+  percent: percentScene,
+  interest: interestScene,
+  proportion: proportionScene,
+  mensuration: mensurationScene,
+  graph: graphScene,
+  exponents: exponentScene,
+  pressure: pressureScene,
+  friction: frictionScene,
+  sound: soundScene,
+  light: lightScene,
+  charge: chargeScene,
+  speed: speedScene,
+};
+
+export function extraScene(lab: ExtraLabId): ExtraScene {
+  return BUILD[lab]();
+}
+
+export function drawExtra2d(ctx: CanvasRenderingContext2D, w: number, h: number, lab: ExtraLabId, sim: AnySim): void {
+  ctx.clearRect(0, 0, w, h);
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#ffffff");
+  sky.addColorStop(1, "#d7f3f7");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#1a6574";
+  ctx.font = "700 28px Tomorrow, sans-serif";
+  ctx.textAlign = "center";
+
+  if (lab === "percent") {
+    const s = sim as PercentSim;
+    const gain = profitPercent(s);
+    ctx.fillStyle = "#c45a1a";
+    ctx.fillRect(w * 0.3, h * 0.7 - s.cp, 40, s.cp);
+    ctx.fillStyle = gain >= 0 ? "#2f6b45" : "#b54824";
+    ctx.fillRect(w * 0.55, h * 0.7 - s.sp, 40, s.sp);
+    ctx.fillStyle = "#1a6574";
+    ctx.fillText(`${gain.toFixed(0)}%`, w / 2, h * 0.25);
+  } else if (lab === "interest") {
+    const s = sim as InterestSim;
+    ctx.fillText(`₹${Math.round(s.principal + simpleInterest(s))}`, w / 2, h / 2);
+  } else if (lab === "proportion") {
+    const s = sim as ProportionSim;
+    ctx.fillText(s.mode === "direct" ? `₹${20 * s.count}` : `${(24 / s.count).toFixed(1)} days`, w / 2, h / 2);
+  } else if (lab === "mensuration") {
+    const s = sim as MensurationSim;
+    ctx.strokeStyle = "#2a8090";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(w / 2 - s.length * 18, h / 2 - s.height * 16, s.length * 36, s.height * 32);
+    ctx.fillText(`V ${boxVolume(s)}`, w / 2, h * 0.25);
+  } else if (lab === "graph") {
+    const s = sim as GraphSim;
+    ctx.strokeStyle = "#1a5562";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.2, h * 0.75);
+    ctx.lineTo(w * 0.8, h * 0.75);
+    ctx.moveTo(w * 0.5, h * 0.2);
+    ctx.lineTo(w * 0.5, h * 0.85);
+    ctx.stroke();
+    ctx.strokeStyle = "#c45a1a";
+    ctx.beginPath();
+    for (let i = 0; i < 5; i += 1) {
+      const x = i - 2;
+      const px = w * 0.5 + x * 40;
+      const py = h * 0.75 - (s.slope * x + s.intercept) * 28;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else if (lab === "exponents") {
+    const s = sim as ExponentSim;
+    ctx.fillText(`${s.base}^${s.power} = ${powerValue(s)}`, w / 2, h / 2);
+  } else if (lab === "pressure") {
+    const s = sim as PressureSim;
+    ctx.fillText(`${pressureValue(s).toFixed(1)} N/cm²`, w / 2, h / 2);
+  } else if (lab === "friction") {
+    const s = sim as FrictionSim;
+    ctx.fillStyle = s.surface === "ice" ? "#d7eef8" : s.surface === "sand" ? "#b54824" : "#c4a06a";
+    ctx.fillRect(w * 0.15, h * 0.62, w * 0.7, 18);
+    ctx.fillStyle = "#c45a1a";
+    ctx.fillRect(w * (0.2 + slideOf(s) * 0.5), h * 0.5, 36, 28);
+  } else if (lab === "sound") {
+    const s = sim as SoundSim;
+    ctx.beginPath();
+    ctx.strokeStyle = "#2a7ca8";
+    for (let x = 0; x < w; x += 4) {
+      const y = h * 0.5 + Math.sin(x / (40 - s.freq / 40) ) * (s.amp / 4);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  } else if (lab === "light") {
+    const s = sim as LightSim;
+    ctx.fillText(`i = r = ${s.angle}°`, w / 2, h / 2);
+  } else if (lab === "charge") {
+    const s = sim as ChargeSim;
+    ctx.fillText(`${s.left}    ${s.right}`, w / 2, h / 2);
+  } else {
+    const s = sim as SpeedSim;
+    ctx.fillText(`${speedOf(s).toFixed(1)} m/s`, w / 2, h / 2);
+  }
+}

@@ -1,9 +1,12 @@
 import { L } from "./util";
-import type { LabId, Text } from "./types";
+import type { LabCopy, LabId } from "./types";
+import { EXTRA_CHOICES, EXTRA_CORRECT, EXTRA_LABS, EXTRA_QUIZ } from "./i18n-extra";
+
+export type { LabCopy };
 
 export const shell = {
   series: L("Life Simulation Labs", "లైఫ్ సిమ్యులేషన్ ల్యాబ్స్", "लाइफ सिमुलेशन लैब्स"),
-  brand: L("Chemistry Lab", "రసాయన ప్రయోగశాల", "रसायन प्रयोगशाला"),
+  brand: L("Class 8 Labs", "8వ తరగతి ల్యాబ్స్", "कक्षा 8 लैब्स"),
   classBand: L("Class 8", "8వ తరగతి", "कक्षा 8"),
   hubKicker: L("Six labs", "ఆరు ప్రయోగాలు", "छह प्रयोग"),
   hubTitle: L("Class 8 chemistry", "8వ తరగతి రసాయన శాస్త్రం", "कक्षा 8 रसायन"),
@@ -12,12 +15,41 @@ export const shell = {
     "ఒక ప్రయోగం ఎంచుకోండి. ఊహ, ప్రయత్నం, ఎందుకు, తర్వాత 4 ప్రశ్నలు.",
     "एक प्रयोग चुनें। अंदाज़, करके देखो, क्यों, फिर 4 प्रश्न।",
   ),
+  homeTitle: L("Choose a subject", "ఒక సబ్జెక్టు ఎంచుకోండి", "एक विषय चुनें"),
+  homeLead: L(
+    "Chemistry, Mathematics, or Physics. Every lab uses the same 4 steps.",
+    "రసాయన శాస్త్రం, గణితం లేదా భౌతిక శాస్త్రం. ప్రతి ప్రయోగం ఒకే 4 దశలు.",
+    "रसायन, गणित या भौतिकी। हर प्रयोग वही 4 चरण।",
+  ),
+  allSubjects: L("All subjects", "అన్ని సబ్జెక్టులు", "सभी विषय"),
+  subjectName: {
+    chemistry: L("Chemistry", "రసాయన శాస్త్రం", "रसायन"),
+    maths: L("Mathematics", "గణితం", "गणित"),
+    physics: L("Physics", "భౌతిక శాస్త్రం", "भौतिकी"),
+  },
+  subjectLead: {
+    chemistry: L(
+      "Fibres, rust, metals, fuels, flame, and electric current.",
+      "తంతువులు, తుప్పు, లోహాలు, ఇంధనాలు, మంట, విద్యుత్.",
+      "रेशे, जंग, धातु, ईंधन, ज्वाला और विद्युत धारा।",
+    ),
+    maths: L(
+      "Profit, interest, proportion, shapes, graphs, and powers.",
+      "లాభం, వడ్డీ, అనుపాతం, ఆకారాలు, గ్రాఫులు, ఘాతాలు.",
+      "लाभ, ब्याज, समानुपात, आकृतियाँ, ग्राफ और घातांक।",
+    ),
+    physics: L(
+      "Pressure, friction, sound, light, charge, and speed.",
+      "పీడనం, ఘర్షణ, ధ్వని, కాంతి, ఆవేశం, వేగం.",
+      "दाब, घर्षण, ध्वनि, प्रकाश, आवेश और चाल।",
+    ),
+  },
   howTitle: L("How every lab works", "ప్రతి ప్రయోగం ఇలా నడుస్తుంది", "हर प्रयोग ऐसे चलता है"),
   how1: L("1. Guess — tap what you think will happen", "1. ఊహ — ఏమవుతుందో ఒకటి నొక్కండి", "1. अंदाज़ — क्या होगा, एक जवाब चुनें"),
   how2: L("2. Try it — press the buttons. Watch the 3D lab", "2. ప్రయత్నం — బటన్లు నొక్కి 3D చూడండి", "2. करके देखो — बटन दबाएँ, 3D देखें"),
-  how3: L("3. Why — we explain the Class 8 science", "3. ఎందుకు — 8వ తరగతి సైన్స్ చెబుతాం", "3. क्यों — कक्षा 8 का विज्ञान समझाएँगे"),
+  how3: L("3. Why — we explain the Class 8 idea", "3. ఎందుకు — 8వ తరగతి ఆలోచన చెబుతాం", "3. क्यों — कक्षा 8 का विचार समझाएँगे"),
   how4: L("4. Quiz — 4 questions. Then this lab is complete", "4. క్విజ్ — 4 ప్రశ్నలు. అప్పుడు ప్రయోగం complete", "4. क्विज़ — 4 प्रश्न। तब प्रयोग पूरा"),
-  labsDone: L("{done} of 6 labs complete", "6లో {done} ప్రయోగాలు పూర్తి", "6 में से {done} प्रयोग पूरे"),
+  labsDone: L("{done} of {total} labs complete", "{total}లో {done} ప్రయోగాలు పూర్తి", "{total} में से {done} प्रयोग पूरे"),
   startHere: L("Start here", "ఇక్కడ మొదలు", "यहाँ से शुरू"),
   doNow: L("Do this now", "ఇప్పుడు ఇది చేయండి", "अभी यह करें"),
   yourJob: L("Your job", "మీ పని", "आपका काम"),
@@ -42,6 +74,30 @@ export const shell = {
     smother: L("Cover the flame until it goes out", "మంట ఆరేవరకు గాజు దించండి", "ज्वाला बुझने तक काँच नीचे करें"),
     conduct: L("Turn tester on in salt water", "ఉప్పు నీటిలో టెస్టర్ ఆన్ చేయండి", "नमक पानी में टेस्टर चालू करें"),
     insulate: L("Try oil or sugar water too", "నూనె లేదా చక్కెర నీరు కూడా చూడండి", "तेल या चीनी पानी भी आज़माएँ"),
+    profit: L("Make a profit (selling price above cost)", "లాభం చూపించండి (అమ్మకం ధర > కొన్న ధర)", "लाभ दिखाएँ (विक्रय मूल्य > क्रय मूल्य)"),
+    loss: L("Make a loss (selling price below cost)", "నష్టం చూపించండి (అమ్మకం ధర < కొన్న ధర)", "हानि दिखाएँ (विक्रय मूल्य < क्रय मूल्य)"),
+    years3: L("Set time to 3 years or more", "కాలాన్ని 3 ఏళ్లు లేదా ఎక్కువ పెట్టండి", "समय 3 वर्ष या अधिक रखें"),
+    rate8: L("Set the rate to 8% or more", "రేటును 8% లేదా ఎక్కువ పెట్టండి", "दर 8% या अधिक रखें"),
+    direct: L("Try direct proportion", "అనులోమానుపాతం చూడండి", "सीधा समानुपात आज़माएँ"),
+    inverse: L("Try inverse proportion", "విలోమానుపాతం చూడండి", "प्रतिलोम समानुपात आज़माएँ"),
+    cube: L("Make a cube (all edges equal)", "ఘనం చేయండి (అన్ని అంచులు సమానం)", "घन बनाएँ (सभी किनारे बराबर)"),
+    cuboid: L("Make a cuboid that is not a cube", "ఘనం కాని దీర్ఘఘనం చేయండి", "ऐसा घनाभ बनाएँ जो घन न हो"),
+    slopeUp: L("Make the line climb (positive slope)", "రేఖ పైకి వెళ్లేలా చేయండి", "रेखा को ऊपर चढ़ाएँ (धनात्मक ढाल)"),
+    slopeDown: L("Make the line fall (negative slope)", "రేఖ కిందకు వెళ్లేలా చేయండి", "रेखा को नीचे गिराएँ (ऋणात्मक ढाल)"),
+    square: L("Make a square (power 2)", "వర్గం చేయండి (ఘాతం 2)", "वर्ग बनाएँ (घात 2)"),
+    cubePow: L("Make a cube (power 3)", "ఘనం చేయండి (ఘాతం 3)", "घन बनाएँ (घात 3)"),
+    wide: L("Use a wide area", "వెడల్పు వైశాల్యం వాడండి", "चौड़ा क्षेत्रफल चुनें"),
+    sharp: L("Use a tiny area", "చిన్న వైశాల్యం వాడండి", "बहुत छोटा क्षेत्रफल चुनें"),
+    ice: L("Try the ice surface", "మంచు తలం చూడండి", "बर्फ की सतह आज़माएँ"),
+    sand: L("Try the sandpaper surface", "గరుకు కాగితం తలం చూడండి", "सैंडपेपर की सतह आज़माएँ"),
+    loud: L("Make a loud sound", "బిగ్గరగా ధ్వని చేయండి", "तेज़ ध्वनि बनाएँ"),
+    high: L("Make a high pitch", "ఎక్కువ శ్రుతి చేయండి", "ऊँचा तारत्व बनाएँ"),
+    smallAng: L("Try a small angle (25° or less)", "చిన్న కోణం చూడండి (25° లేదా తక్కువ)", "छोटा कोण आज़माएँ (25° या कम)"),
+    largeAng: L("Try a large angle (65° or more)", "పెద్ద కోణం చూడండి (65° లేదా ఎక్కువ)", "बड़ा कोण आज़माएँ (65° या अधिक)"),
+    repel: L("Make both charges the same", "రెండు ఆవేశాలు ఒకేలా పెట్టండి", "दोनों आवेश एक जैसे करें"),
+    attract: L("Make the charges opposite", "ఆవేశాలు వ్యతిరేకంగా పెట్టండి", "आवेश विपरीत करें"),
+    fast: L("Make the speed at least 10 m/s", "వేగం కనీసం 10 m/s చేయండి", "चाल कम से कम 10 m/s करें"),
+    slow: L("Make the speed 2 m/s or less", "వేగం 2 m/s లేదా తక్కువ చేయండి", "चाल 2 m/s या कम करें"),
   },
   back: L("All labs", "అన్ని ప్రయోగాలు", "सभी प्रयोग"),
   open: L("Start this lab", "ఈ ప్రయోగం మొదలు", "यह प्रयोग शुरू करें"),
@@ -95,35 +151,7 @@ export const shell = {
   againHub: L("Back to all labs", "అన్ని ప్రయోగాలకు", "सभी प्रयोगों पर जाएँ"),
 };
 
-export interface QuestionCopy {
-  prompt: Text;
-  options: Text[];
-  why: Text;
-}
-
-export interface LabCopy {
-  title: Text;
-  chapter: Text;
-  hook: Text;
-  job: Text;
-  predictKicker: Text;
-  predictBody: Text;
-  predictNow: Text;
-  predictGroup: Text;
-  choices: Record<string, Text>;
-  testKicker: Text;
-  testBody: Text;
-  need: Text;
-  proveKicker: Text;
-  proveBody: Text;
-  formula: Text;
-  doneBody: Text;
-  questions: QuestionCopy[];
-  controls: Record<string, Text>;
-  explains: Record<string, Text>;
-}
-
-export const labs: Record<LabId, LabCopy> = {
+const chemistryLabs = {
   fibres: {
     title: L("Thread and plastic", "దారం మరియు ప్లాస్టిక్", "धागा और प्लास्टिक"),
     chapter: L("Synthetic fibres and plastics", "సంశ్లేషిత తంతువులు, ప్లాస్టిక్", "संश्लेषित रेशे और प्लास्टिक"),
@@ -953,6 +981,8 @@ export const labs: Record<LabId, LabCopy> = {
   },
 };
 
+export const labs: Record<LabId, LabCopy> = { ...chemistryLabs, ...EXTRA_LABS };
+
 export const CHOICE_IDS: Record<LabId, string[]> = {
   fibres: ["cotton", "wool", "nylon", "plastic"],
   rusting: ["air", "water", "both", "neither"],
@@ -960,6 +990,7 @@ export const CHOICE_IDS: Record<LabId, string[]> = {
   fuels: ["forever", "crops", "runout", "factory"],
   combustion: ["inner", "middle", "outer", "wax"],
   electrolyte: ["distilled", "sugar", "salt", "oil"],
+  ...EXTRA_CHOICES,
 };
 
 export const CORRECT: Record<LabId, string> = {
@@ -969,6 +1000,7 @@ export const CORRECT: Record<LabId, string> = {
   fuels: "runout",
   combustion: "outer",
   electrolyte: "salt",
+  ...EXTRA_CORRECT,
 };
 
 export const QUIZ_ANSWERS: Record<LabId, number[]> = {
@@ -978,4 +1010,5 @@ export const QUIZ_ANSWERS: Record<LabId, number[]> = {
   fuels: [1, 0, 0, 0],
   combustion: [2, 0, 0, 1],
   electrolyte: [0, 0, 0, 0],
+  ...EXTRA_QUIZ,
 };

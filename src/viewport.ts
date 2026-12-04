@@ -8,7 +8,7 @@ import { drawExtra2d, EXTRA_FRAMING, extraScene } from "./scenes-extra";
 import { absorbOf, conducts, doesReact, fuelReserves, rustAmount } from "./sims";
 import { prefersReducedMotion } from "./util";
 
-const TEAL = 0x2a8090;
+const TEAL = 0x0f6f6a;
 
 type SceneApi = {
   group: THREE.Group;

@@ -24,7 +24,7 @@ import {
 } from "./sims-extra";
 import type { ExtraLabId } from "./types";
 
-const TEAL = 0x2a8090;
+const TEAL = 0x0f6f6a;
 
 export interface ExtraScene {
   group: THREE.Group;

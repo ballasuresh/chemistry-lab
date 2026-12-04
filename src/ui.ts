@@ -1,0 +1,406 @@
+import { CHOICE_IDS, CORRECT, QUIZ_ANSWERS, labs, shell } from "./i18n";
+import type { LabCopy } from "./i18n";
+import type { LabId, Lang, LessonState, LiveView, Phase, ProgressMap } from "./types";
+import { LAB_IDS } from "./types";
+import { esc, fill, t } from "./util";
+import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, LiquidId, MetalId, RustingSim, SolutionId } from "./sims";
+import { conducts } from "./sims";
+
+const PHASES = ["predict", "test", "prove", "quiz"] as const;
+
+const POSTERS: Record<LabId, string> = {
+  fibres: "/images/poster-fibres.jpg",
+  rusting: "/images/poster-rust.jpg",
+  displacement: "/images/poster-displace.jpg",
+  fuels: "/images/poster-fuels.jpg",
+  combustion: "/images/poster-flame.jpg",
+  electrolyte: "/images/poster-electro.jpg",
+};
+
+type TodoId = keyof typeof shell.todos;
+
+export function todoState(labId: LabId, sim: AnySim): { id: TodoId; done: boolean }[] {
+  switch (labId) {
+    case "fibres": {
+      const s = sim as FibresSim;
+      const soaked = Object.values(s.soaked).filter(Boolean).length;
+      const heated = Object.values(s.heated).filter(Boolean).length;
+      return [
+        { id: "soak2", done: soaked >= 2 },
+        { id: "heat1", done: heated >= 1 },
+      ];
+    }
+    case "rusting":
+      return [{ id: "week", done: (sim as RustingSim).days >= 7 }];
+    case "displacement": {
+      const s = sim as DisplacementSim;
+      return [
+        { id: "yes", done: s.sawYes },
+        { id: "no", done: s.sawNo },
+      ];
+    }
+    case "fuels": {
+      const s = sim as FuelsSim;
+      return [
+        { id: "years", done: s.years >= 20 },
+        { id: "frac", done: s.fractionsSeen.length >= 2 },
+      ];
+    }
+    case "combustion": {
+      const s = sim as CombustionSim;
+      const zones = s.probed.inner && s.probed.middle && s.probed.outer;
+      return [
+        { id: "zones", done: zones },
+        { id: "smother", done: s.smothered },
+      ];
+    }
+    case "electrolyte": {
+      const s = sim as ElectrolyteSim;
+      const yes = Object.entries(s.tested).some(([k, v]) => v && conducts(k as LiquidId) >= 0.5);
+      const no = Object.entries(s.tested).some(([k, v]) => v && conducts(k as LiquidId) < 0.15);
+      return [
+        { id: "conduct", done: yes },
+        { id: "insulate", done: no },
+      ];
+    }
+  }
+}
+
+function stepClass(phase: Phase, current: Phase): string {
+  const order = ["predict", "test", "prove", "quiz", "done"];
+  const a = order.indexOf(phase);
+  const b = order.indexOf(current === "done" ? "quiz" : current);
+  if (phase === current) return "current";
+  if (a < b || current === "done") return "done";
+  return "";
+}
+
+export function renderHeader(lang: Lang, lesson: LessonState | null): string {
+  const copy = lesson ? labs[lesson.labId] : null;
+  const steps = `<ol class="steps" aria-label="${esc(t(shell.howTitle, lang))}">
+        ${PHASES.map((phase) => {
+          const on = lesson
+            ? stepClass(phase, lesson.phase)
+            : "";
+          const current =
+            lesson && (phase === lesson.phase || (lesson.phase === "done" && phase === "quiz"));
+          return `<li${on ? ` class="${on}"` : ""}${current ? ' aria-current="step"' : ""}>${esc(t(shell.steps[phase], lang))}</li>`;
+        }).join("")}
+      </ol>`;
+  const title = copy ? t(copy.title, lang) : t(shell.hubTitle, lang);
+  const grade = copy ? `${t(copy.chapter, lang)} · ${t(shell.classBand, lang)}` : t(shell.hubKicker, lang);
+  return `
+    <div class="brand-row">
+      <div>
+        <p class="series">${esc(t(shell.series, lang))}</p>
+        <p class="brand"><button type="button" class="brand-link" data-action="hub">${esc(t(shell.brand, lang))}</button></p>
+      </div>
+      <div class="langs" role="group" aria-label="${esc(t(shell.a11y.language, lang))}">
+        <button type="button" data-lang="en" aria-pressed="${lang === "en"}" aria-label="${esc(t(shell.langFull.en, lang))}">${esc(t(shell.langNames.en, lang))}</button>
+        <button type="button" data-lang="te" aria-pressed="${lang === "te"}" aria-label="${esc(t(shell.langFull.te, lang))}">${esc(t(shell.langNames.te, lang))}</button>
+        <button type="button" data-lang="hi" aria-pressed="${lang === "hi"}" aria-label="${esc(t(shell.langFull.hi, lang))}">${esc(t(shell.langNames.hi, lang))}</button>
+      </div>
+    </div>
+    <div class="title-row">
+      <div>
+        <h1>${esc(title)}</h1>
+        <p class="grade">${esc(grade)}</p>
+      </div>
+      ${steps}
+    </div>
+  `;
+}
+
+function badge(progress: ProgressMap, id: LabId, lang: Lang): string {
+  const item = progress[id];
+  if (item?.completed) return `<span class="badge done">${esc(t(shell.doneBadge, lang))} · ${item.score}/${item.maxScore}</span>`;
+  if (item) return `<span class="badge">${esc(t(shell.inProgress, lang))}</span>`;
+  return `<span class="badge">${esc(t(shell.notStarted, lang))}</span>`;
+}
+
+export function renderHub(lang: Lang, progress: ProgressMap): string {
+  const doneCount = LAB_IDS.filter((id) => progress[id]?.completed).length;
+  const firstOpen = LAB_IDS.find((id) => !progress[id]?.completed) ?? LAB_IDS[0];
+  const cards = LAB_IDS.map((id, i) => {
+    const lab = labs[id];
+    const start = id === firstOpen && !progress[id]?.completed;
+    const done = Boolean(progress[id]?.completed);
+    const cta = done ? t(shell.openAgain, lang) : t(shell.open, lang);
+    return `
+      <button type="button" class="lab-card${start ? " start-here" : ""}${done ? " is-done" : ""}" data-action="open" data-lab="${id}">
+        ${start ? `<span class="ribbon">${esc(t(shell.startHere, lang))}</span>` : ""}
+        <img class="card-photo" src="${POSTERS[id]}" alt="${esc(t(lab.title, lang))}" width="640" height="480" />
+        <div class="card-body">
+          <p class="chapter">${i + 1} · ${esc(t(lab.chapter, lang))}</p>
+          <h2>${esc(t(lab.title, lang))}</h2>
+          <p class="job-line">${esc(t(lab.job, lang))}</p>
+          <div class="card-foot">
+            ${badge(progress, id, lang)}
+            <span class="card-cta">${esc(cta)}</span>
+          </div>
+        </div>
+      </button>`;
+  }).join("");
+  return `
+    <div class="hub">
+      <section class="hub-progress">
+        <p class="lead">${esc(t(shell.hubLead, lang))}</p>
+        <p class="labs-done">${esc(fill(t(shell.labsDone, lang), { done: doneCount }))}</p>
+        <div class="hub-meter" role="meter" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${doneCount}" aria-label="${esc(fill(t(shell.labsDone, lang), { done: doneCount }))}"><span style="width:${(doneCount / 6) * 100}%"></span></div>
+      </section>
+      <div class="lab-grid">${cards}</div>
+    </div>
+  `;
+}
+
+function choicesHtml(lab: LabCopy, lang: Lang, labId: LabId, selected: string | null): string {
+  return CHOICE_IDS[labId]
+    .map((id) => {
+      const label = lab.choices[id];
+      const on = selected === id;
+      return `<button type="button" class="choice${on ? " selected" : ""}" role="radio" data-choice="${id}" aria-checked="${on}">${esc(t(label, lang))}</button>`;
+    })
+    .join("");
+}
+
+function metersHtml(live: LiveView): string {
+  if (!live.meters.length) return "";
+  const rows = live.meters
+    .map(
+      (m) => `
+      <div class="meter-line">
+        <span class="swatch ${m.tone}"></span>
+        <span>${esc(m.label)}</span>
+        <div class="meter-track" aria-hidden="true"><span class="seg ${m.tone}" id="seg-${m.id}" style="width:${Math.round(m.ratio * 100)}%"></span></div>
+        <span class="val" id="val-${m.id}">${Math.round(m.ratio * 100)}%</span>
+      </div>`,
+    )
+    .join("");
+  return `<div class="ledger">${rows}</div>`;
+}
+
+function statsHtml(live: LiveView): string {
+  return `<dl class="stats">${live.stats
+    .map(
+      (s) => `<div><dt>${esc(s.label)}</dt><dd id="stat-${s.id}">${esc(s.value)}</dd></div>`,
+    )
+    .join("")}</dl>`;
+}
+
+function chip(id: string, label: string, selected: boolean, action: string): string {
+  return `<button type="button" class="${selected ? "selected" : ""}" data-action="${action}" data-value="${id}">${esc(label)}</button>`;
+}
+
+function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
+  const copy = labs[labId];
+  const c = copy.controls;
+  switch (labId) {
+    case "fibres": {
+      const s = sim as FibresSim;
+      const fibres = ["cotton", "wool", "nylon", "plastic"] as const;
+      return `
+        <div class="chip-row">${fibres.map((id) => chip(id, t(copy.choices[id], lang), s.fibre === id, "fibre")).join("")}</div>
+        <p class="safety">${esc(t(c.safety, lang))}</p>
+        <div class="actions">
+          <button type="button" class="primary" data-action="soak">${esc(t(c.soak, lang))}</button>
+          <button type="button" data-action="stretch">${esc(t(c.stretch, lang))}</button>
+          <button type="button" data-action="heat">${esc(t(c.heat, lang))}</button>
+        </div>`;
+    }
+    case "rusting": {
+      const s = sim as RustingSim;
+      return `
+        <div class="slider-block">
+          <div class="slider-ends"><label for="days">${esc(t(c.days, lang))}</label><span class="slider-value" id="air-label">${s.days.toFixed(1)}</span></div>
+          <input id="days" type="range" min="0" max="14" step="0.1" value="${s.days}" data-action="days" aria-label="${esc(t(c.days, lang))}" />
+          <div class="slider-scale"><span>0</span><span>14</span></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="${s.salt ? "primary" : ""}" data-action="salt">${esc(t(s.salt ? c.saltOn : c.salt, lang))}</button>
+        </div>`;
+    }
+    case "displacement": {
+      const s = sim as DisplacementSim;
+      const metals: MetalId[] = ["zn", "fe", "cu", "ag"];
+      const sols: SolutionId[] = ["cuso4", "feso4", "znso4"];
+      return `
+        <p class="now">${esc(t(c.metal, lang))}</p>
+        <div class="chip-row">${metals.map((id) => chip(id, t(c[id], lang), s.metal === id, "metal")).join("")}</div>
+        <p class="now">${esc(t(c.solution, lang))}</p>
+        <div class="chip-row">${sols.map((id) => chip(id, t(c[id], lang), s.solution === id, "solution")).join("")}</div>
+        <div class="actions"><button type="button" class="primary" data-action="dip">${esc(t(c.dip, lang))}</button></div>`;
+    }
+    case "fuels": {
+      const s = sim as FuelsSim;
+      return `
+        <div class="slider-block">
+          <div class="slider-ends"><label for="years">${esc(t(c.years, lang))}</label><span class="slider-value" id="years-label">${Math.round(s.years)}</span></div>
+          <input id="years" type="range" min="0" max="160" step="1" value="${s.years}" data-action="years" aria-label="${esc(t(c.years, lang))}" />
+        </div>
+        <div class="slider-block">
+          <div class="slider-ends"><label for="temp">${esc(t(c.tower, lang))}</label><span class="slider-value" id="temp-label">${s.temp} °C</span></div>
+          <input id="temp" type="range" min="30" max="530" step="5" value="${s.temp}" data-action="temp" aria-label="${esc(t(c.tower, lang))}" />
+        </div>`;
+    }
+    case "combustion": {
+      return `
+        <div class="actions">
+          <button type="button" class="primary" data-action="light">${esc(t(c.light, lang))}</button>
+          <button type="button" data-action="cover">${esc(t(c.cover, lang))}</button>
+          <button type="button" data-action="uncover">${esc(t(c.uncover, lang))}</button>
+        </div>
+        <div class="actions">
+          <button type="button" data-action="inner">${esc(t(c.inner, lang))}</button>
+          <button type="button" data-action="middle">${esc(t(c.middle, lang))}</button>
+          <button type="button" data-action="outer">${esc(t(c.outer, lang))}</button>
+        </div>`;
+    }
+    case "electrolyte": {
+      const s = sim as ElectrolyteSim;
+      const liquids: LiquidId[] = ["distilled", "tap", "salt", "sugar", "lemon", "oil", "acid"];
+      return `
+        <p class="now">${esc(t(c.liquid, lang))}</p>
+        <div class="chip-row">${liquids.map((id) => chip(id, t(c[id], lang), s.liquid === id, "liquid")).join("")}</div>
+        <div class="actions">
+          <button type="button" class="primary" data-action="power">${esc(t(s.power ? c.powerOff : c.power, lang))}</button>
+          <button type="button" data-action="plate">${esc(t(c.plate, lang))}</button>
+        </div>`;
+    }
+  }
+}
+
+function predictPanel(labId: LabId, lang: Lang, pending: string | null): string {
+  const copy = labs[labId];
+  return `
+    <p class="kicker">${esc(t(copy.predictKicker, lang))}</p>
+    <p class="lead">${esc(t(copy.predictBody, lang))}</p>
+    <div class="choices" role="radiogroup" aria-label="${esc(t(copy.predictGroup, lang))}">${choicesHtml(copy, lang, labId, pending)}</div>
+    <p class="now">${esc(t(copy.predictNow, lang))}</p>
+    <button type="button" class="primary" data-action="lock"${pending ? "" : " disabled"}>${esc(t(shell.lock, lang))}</button>
+  `;
+}
+
+function todosHtml(labId: LabId, sim: AnySim, lang: Lang): string {
+  const items = todoState(labId, sim)
+    .map(
+      (item) =>
+        `<li class="todo${item.done ? " is-done" : ""}" id="todo-${item.id}">
+          <span class="tick" aria-hidden="true">${item.done ? "✓" : ""}</span>
+          ${esc(t(shell.todos[item.id], lang))}
+        </li>`,
+    )
+    .join("");
+  return `<p class="kicker">${esc(t(shell.tryList, lang))}</p><ul class="todo-list">${items}</ul>`;
+}
+
+function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglFailed: boolean): string {
+  const copy = labs[labId];
+  return `
+    ${webglFailed ? `<p class="webgl-note">${esc(t(shell.webgl, lang))}</p>` : ""}
+    <p class="kicker">${esc(t(copy.testKicker, lang))}</p>
+    <p class="lead">${esc(t(copy.testBody, lang))}</p>
+    ${todosHtml(labId, sim, lang)}
+    <p class="status" id="status">${esc(live.status)}</p>
+    ${statsHtml(live)}
+    ${metersHtml(live)}
+    <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
+    ${testControls(labId, sim, lang)}
+    <div class="actions">
+      <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
+    </div>
+    <p class="hint" id="need-swing"${live.proofReady ? " hidden" : ""}>${esc(t(shell.proofWait, lang))}</p>
+    <p class="ready-note" id="ready-note"${live.proofReady ? "" : " hidden"}>${esc(t(shell.proofGo, lang))}</p>
+    <button type="button" class="primary" data-action="prove"${live.proofReady ? "" : " disabled"}>${esc(t(shell.showProof, lang))}</button>
+  `;
+}
+
+function provePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, live: LiveView): string {
+  const copy = labs[labId];
+  const choice = lesson.prediction ? t(copy.choices[lesson.prediction], lang) : "";
+  const ok = lesson.prediction === CORRECT[labId];
+  return `
+    <p class="kicker">${esc(t(copy.proveKicker, lang))}</p>
+    <p class="lead">${esc(t(copy.proveBody, lang))}</p>
+    ${
+      lesson.prediction
+        ? `<p class="prediction">${esc(fill(t(shell.youPredicted, lang), { choice }))} ${esc(t(ok ? shell.right : shell.wrong, lang))}</p>`
+        : ""
+    }
+    <p class="explain" id="explain">${esc(live.explain)}</p>
+    ${statsHtml(live)}
+    ${metersHtml(live)}
+    <p class="formula">${esc(t(copy.formula, lang))}</p>
+    <p class="mass" id="formula-live">${esc(live.formulaLive)}</p>
+    ${testControls(labId, sim, lang)}
+    <button type="button" class="primary" data-action="quiz">${esc(t(shell.toQuiz, lang))}</button>
+  `;
+}
+
+function quizPanel(labId: LabId, lang: Lang, lesson: LessonState): string {
+  const copy = labs[labId];
+  const q = copy.questions[lesson.quizIndex];
+  const selected = lesson.answers[lesson.quizIndex];
+  const last = lesson.quizIndex === copy.questions.length - 1;
+  const options = q.options
+    .map(
+      (opt, i) =>
+        `<button type="button" class="choice${selected === i ? " selected" : ""}" role="radio" data-option="${i}" aria-checked="${selected === i}">${esc(t(opt, lang))}</button>`,
+    )
+    .join("");
+  return `
+    <p class="kicker">${esc(t(shell.quizKicker, lang))}</p>
+    <p class="progress">${esc(fill(t(shell.quizProgress, lang), { n: lesson.quizIndex + 1, total: copy.questions.length }))}</p>
+    <div class="choices" role="radiogroup">
+      <p class="lead" id="q-prompt">${esc(t(q.prompt, lang))}</p>
+      ${options}
+    </div>
+    <button type="button" class="primary" data-action="next"${selected === null ? " disabled" : ""}>${esc(t(last ? shell.submit : shell.next, lang))}</button>
+  `;
+}
+
+function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
+  const copy = labs[labId];
+  const key = QUIZ_ANSWERS[labId];
+  const score = lesson.answers.reduce<number>((sum, ans, i) => sum + (ans === key[i] ? 1 : 0), 0);
+  const items = copy.questions
+    .map((q, i) => {
+      const ok = lesson.answers[i] === key[i];
+      const picked = lesson.answers[i];
+      const label = picked === null ? "—" : t(q.options[picked], lang);
+      return `<li class="${ok ? "good" : "bad"}">
+        <p>${esc(t(q.prompt, lang))}</p>
+        <p><strong>${esc(t(ok ? shell.correct : shell.incorrect, lang))}</strong> · ${esc(t(shell.yourAnswer, lang))}: ${esc(label)}</p>
+        ${ok ? "" : `<p class="why">${esc(t(q.why, lang))}</p>`}
+      </li>`;
+    })
+    .join("");
+  return `
+    <p class="kicker">${esc(t(shell.doneTitle, lang))}</p>
+    <p class="score"><span>${score}</span><small> / ${copy.questions.length}</small></p>
+    <p class="lead">${esc(t(copy.doneBody, lang))}</p>
+    <ol class="review">${items}</ol>
+    <button type="button" class="primary" data-action="retry">${esc(t(shell.retry, lang))}</button>
+    <button type="button" data-action="hub">${esc(t(shell.againHub, lang))}</button>
+  `;
+}
+
+export function renderPanel(
+  lang: Lang,
+  lesson: LessonState,
+  sim: AnySim,
+  live: LiveView,
+  pending: string | null,
+  webglFailed: boolean,
+): string {
+  if (lesson.phase === "predict") return predictPanel(lesson.labId, lang, pending);
+  if (lesson.phase === "test") return testPanel(lesson.labId, lang, sim, live, webglFailed);
+  if (lesson.phase === "prove") return provePanel(lesson.labId, lang, lesson, sim, live);
+  if (lesson.phase === "quiz") return quizPanel(lesson.labId, lang, lesson);
+  return donePanel(lesson.labId, lang, lesson);
+}
+
+export function scoreOf(lesson: LessonState): { score: number; maxScore: number } {
+  const key = QUIZ_ANSWERS[lesson.labId];
+  const score = lesson.answers.reduce<number>((sum, ans, i) => sum + (ans === key[i] ? 1 : 0), 0);
+  return { score, maxScore: key.length };
+}

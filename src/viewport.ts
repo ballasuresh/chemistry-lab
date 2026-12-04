@@ -824,7 +824,8 @@ function fibresScene(): SceneApi {
     ring.position.y = 0.02;
     ring.visible = i === 0;
     const tag = makeLabel(sampleLabels[i]);
-    tag.position.set(0, 0.22, 0.08);
+    tag.scale.set(0.3, 0.085, 1);
+    tag.position.set(0, 0.1, 0.16);
     wrap.add(card, ring, tag);
     group.add(wrap);
     pickables.push(wrap);

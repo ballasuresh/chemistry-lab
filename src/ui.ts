@@ -75,16 +75,22 @@ function stepClass(phase: Phase, current: Phase): string {
   return "";
 }
 
+function helpFor(phase: Phase, lang: Lang): string {
+  if (phase === "predict") return t(shell.coachPredict, lang);
+  if (phase === "test") return t(shell.coachTest, lang);
+  if (phase === "prove") return t(shell.coachProve, lang);
+  if (phase === "quiz") return t(shell.coachQuiz, lang);
+  return t(shell.coachDone, lang);
+}
+
 export function renderHeader(lang: Lang, lesson: LessonState | null): string {
   const copy = lesson ? labs[lesson.labId] : null;
   const steps = `<ol class="steps" aria-label="${esc(t(shell.howTitle, lang))}">
-        ${PHASES.map((phase) => {
-          const on = lesson
-            ? stepClass(phase, lesson.phase)
-            : "";
+        ${PHASES.map((phase, i) => {
+          const on = lesson ? stepClass(phase, lesson.phase) : "";
           const current =
             lesson && (phase === lesson.phase || (lesson.phase === "done" && phase === "quiz"));
-          return `<li${on ? ` class="${on}"` : ""}${current ? ' aria-current="step"' : ""}>${esc(t(shell.steps[phase], lang))}</li>`;
+          return `<li${on ? ` class="${on}"` : ""}${current ? ' aria-current="step"' : ""}><span class="num">${i + 1}</span>${esc(t(shell.steps[phase], lang))}</li>`;
         }).join("")}
       </ol>`;
   const title = copy ? t(copy.title, lang) : t(shell.hubTitle, lang);
@@ -103,6 +109,7 @@ export function renderHeader(lang: Lang, lesson: LessonState | null): string {
     </div>
     <div class="title-row">
       <div>
+        ${lesson ? `<button type="button" class="back-link" data-action="hub">${esc(t(shell.back, lang))}</button>` : ""}
         <h1>${esc(title)}</h1>
         <p class="grade">${esc(grade)}</p>
       </div>
@@ -131,7 +138,7 @@ export function renderHub(lang: Lang, progress: ProgressMap): string {
         ${start ? `<span class="ribbon">${esc(t(shell.startHere, lang))}</span>` : ""}
         <img class="card-photo" src="${POSTERS[id]}" alt="${esc(t(lab.title, lang))}" width="640" height="480" />
         <div class="card-body">
-          <p class="chapter">${i + 1} · ${esc(t(lab.chapter, lang))}</p>
+          <p class="chapter">${esc(fill(t(shell.labNum, lang), { n: i + 1 }))} · ${esc(t(lab.chapter, lang))}</p>
           <h2>${esc(t(lab.title, lang))}</h2>
           <p class="job-line">${esc(t(lab.job, lang))}</p>
           <div class="card-foot">
@@ -273,6 +280,7 @@ function predictPanel(labId: LabId, lang: Lang, pending: string | null): string 
   const copy = labs[labId];
   return `
     <p class="kicker">${esc(t(copy.predictKicker, lang))}</p>
+    <p class="help">${esc(helpFor("predict", lang))}</p>
     <p class="lead">${esc(t(copy.predictBody, lang))}</p>
     <div class="choices" role="radiogroup" aria-label="${esc(t(copy.predictGroup, lang))}">${choicesHtml(copy, lang, labId, pending)}</div>
     <p class="now">${esc(t(copy.predictNow, lang))}</p>
@@ -298,13 +306,14 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
   return `
     ${webglFailed ? `<p class="webgl-note">${esc(t(shell.webgl, lang))}</p>` : ""}
     <p class="kicker">${esc(t(copy.testKicker, lang))}</p>
+    <p class="help">${esc(helpFor("test", lang))}</p>
     <p class="lead">${esc(t(copy.testBody, lang))}</p>
     ${todosHtml(labId, sim, lang)}
+    ${testControls(labId, sim, lang)}
     <p class="status" id="status">${esc(live.status)}</p>
     ${statsHtml(live)}
     ${metersHtml(live)}
     <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
-    ${testControls(labId, sim, lang)}
     <div class="actions">
       <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
     </div>
@@ -320,6 +329,7 @@ function provePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, 
   const ok = lesson.prediction === CORRECT[labId];
   return `
     <p class="kicker">${esc(t(copy.proveKicker, lang))}</p>
+    <p class="help">${esc(helpFor("prove", lang))}</p>
     <p class="lead">${esc(t(copy.proveBody, lang))}</p>
     ${
       lesson.prediction
@@ -349,6 +359,7 @@ function quizPanel(labId: LabId, lang: Lang, lesson: LessonState): string {
     .join("");
   return `
     <p class="kicker">${esc(t(shell.quizKicker, lang))}</p>
+    <p class="help">${esc(helpFor("quiz", lang))}</p>
     <p class="progress">${esc(fill(t(shell.quizProgress, lang), { n: lesson.quizIndex + 1, total: copy.questions.length }))}</p>
     <div class="choices" role="radiogroup">
       <p class="lead" id="q-prompt">${esc(t(q.prompt, lang))}</p>
@@ -376,6 +387,7 @@ function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
     .join("");
   return `
     <p class="kicker">${esc(t(shell.doneTitle, lang))}</p>
+    <p class="help">${esc(helpFor("done", lang))}</p>
     <p class="score"><span>${score}</span><small> / ${copy.questions.length}</small></p>
     <p class="lead">${esc(t(copy.doneBody, lang))}</p>
     <ol class="review">${items}</ol>

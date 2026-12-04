@@ -159,7 +159,8 @@ header {
 .back-link {
   color: var(--ink-soft);
   font-size: 0.92rem;
-  margin-top: 6px;
+  margin: 0 0 2px;
+  display: inline-block;
 }
 
 h1 {
@@ -209,9 +210,27 @@ h1 {
   border: 1px solid #64c4d4b3;
   border-radius: 999px;
   align-items: center;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
   font-size: 0.92rem;
   display: flex;
+}
+
+.steps .num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d7f1f5;
+  color: var(--teal-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.steps li.current .num {
+  background: #fff;
+  color: var(--teal-dark);
 }
 
 .steps li.current {
@@ -301,7 +320,18 @@ h1 {
 }
 
 .lead {
-  font-size: 1.05rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.help {
+  margin: 8px 0 0;
+  background: #fff7d9;
+  border: 1px solid #e0c36a;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .now,
@@ -322,6 +352,8 @@ h1 {
 .choice {
   text-align: left;
   background: #ffffffb3;
+  min-height: 52px;
+  font-size: 1.02rem;
 }
 
 .choice.selected {
@@ -332,7 +364,9 @@ h1 {
 
 .panel .primary {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 14px;
+  min-height: 52px;
+  font-size: 1.05rem;
 }
 
 .actions {
@@ -719,8 +753,39 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .hub-progress .lead {
-  margin: 0;
+  margin: 6px 0 0;
   max-width: 62ch;
+}
+
+.how-strip {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.how-strip li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #64c4d4b3;
+  border-radius: 999px;
+  padding: 8px 14px 8px 10px;
+  font-weight: 700;
+}
+
+.how-strip .num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  color: #fff;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
 }
 
 .labs-done {
@@ -805,11 +870,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .lab-card .chapter {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--teal-dark);
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 

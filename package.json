@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate:pdf": "node scripts/generate-how-it-works-pdf.mjs"
   },
   "devDependencies": {
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   },
   "dependencies": {
+    "pdfkit": "^0.21.0",
     "three": "^0.187.0"
   }
 }

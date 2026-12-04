@@ -92,14 +92,15 @@ function helpFor(phase: Phase, lang: Lang): string {
 
 export function renderHeader(lang: Lang, lesson: LessonState | null, subject: SubjectId | null): string {
   const copy = lesson ? labs[lesson.labId] : null;
-  const steps = `<ol class="steps" aria-label="${esc(t(shell.howTitle, lang))}">
+  const steps = lesson
+    ? `<ol class="steps" aria-label="${esc(t(shell.howTitle, lang))}">
         ${PHASES.map((phase, i) => {
-          const on = lesson ? stepClass(phase, lesson.phase) : "";
-          const current =
-            lesson && (phase === lesson.phase || (lesson.phase === "done" && phase === "quiz"));
+          const on = stepClass(phase, lesson.phase);
+          const current = phase === lesson.phase || (lesson.phase === "done" && phase === "quiz");
           return `<li${on ? ` class="${on}"` : ""}${current ? ' aria-current="step"' : ""}><span class="num">${i + 1}</span>${esc(t(shell.steps[phase], lang))}</li>`;
         }).join("")}
-      </ol>`;
+      </ol>`
+    : "";
   const title = copy ? t(copy.title, lang) : subject ? t(shell.subjectName[subject], lang) : t(shell.homeTitle, lang);
   const grade = copy
     ? `${t(copy.chapter, lang)} · ${t(shell.classBand, lang)}`

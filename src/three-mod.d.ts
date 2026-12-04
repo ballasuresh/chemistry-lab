@@ -41,11 +41,19 @@ declare module "three" {
   }
   export class Vector2 {
     constructor(x?: number, y?: number);
+    x: number;
+    y: number;
     [key: string]: any;
   }
   export class Vector3 {
     constructor(x?: number, y?: number, z?: number);
     [key: string]: any;
+  }
+  export class Raycaster {
+    constructor();
+    [key: string]: any;
+    setFromCamera(coords: { x: number; y: number }, camera: PerspectiveCamera): void;
+    intersectObjects(objects: Object3D[], recursive?: boolean): { object: Object3D }[];
   }
   export class QuadraticBezierCurve3 {
     constructor(v0: Vector3, v1: Vector3, v2: Vector3);

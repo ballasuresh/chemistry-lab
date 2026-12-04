@@ -106,6 +106,13 @@ export function startApp(root: HTMLElement): void {
       viewport.onLook = () => {
         if (lookHint) lookHint.hidden = true;
       };
+      viewport.onPick = (action, value) => {
+        if (!lesson || !sim) return;
+        if (lesson.phase !== "test" && lesson.phase !== "prove") return;
+        sim = applyAction(lesson.labId, sim, action, value);
+        viewport?.setSim(sim);
+        paint(true);
+      };
       activeLab = null;
     }
     if (activeLab !== lesson.labId) {

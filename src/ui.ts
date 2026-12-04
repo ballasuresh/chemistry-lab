@@ -205,8 +205,19 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
     case "fibres": {
       const s = sim as FibresSim;
       const fibres = ["cotton", "wool", "nylon", "plastic"] as const;
+      const picks = fibres
+        .map((id) => {
+          const on = s.fibre === id;
+          return `<button type="button" class="fibre-pick${on ? " selected" : ""}" data-action="fibre" data-value="${id}" aria-pressed="${on}">
+            <img src="/images/card-${id}.jpg" alt="" width="96" height="96" />
+            <span>${esc(t(copy.choices[id], lang))}</span>
+          </button>`;
+        })
+        .join("");
       return `
-        <div class="chip-row">${fibres.map((id) => chip(id, t(copy.choices[id], lang), s.fibre === id, "fibre")).join("")}</div>
+        <p class="now">${esc(t(c.pickCloth, lang))}</p>
+        <div class="fibre-picks" role="group" aria-label="${esc(t(c.pickCloth, lang))}">${picks}</div>
+        <p class="using">${esc(fill(t(c.nowUsing, lang), { name: t(copy.choices[s.fibre], lang) }))}</p>
         <p class="safety">${esc(t(c.safety, lang))}</p>
         <div class="actions">
           <button type="button" class="primary" data-action="soak">${esc(t(c.soak, lang))}</button>

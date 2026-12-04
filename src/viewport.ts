@@ -11,6 +11,7 @@ const TEAL = 0x2a8090;
 type SceneApi = {
   group: THREE.Group;
   update: (sim: AnySim, time: number) => void;
+  pickables?: THREE.Object3D[];
 };
 
 type Frame = { radius: number; phi: number; theta: number; lookY: number };
@@ -808,11 +809,26 @@ function fibresScene(): SceneApi {
   group.add(flame.group);
 
   addEasel(group, "/images/poster-fibres.jpg", 0.02, -0.48, 0.86);
+  const sampleIds = ["cotton", "wool", "nylon", "plastic"] as const;
   const sampleUrls = ["/images/card-cotton.jpg", "/images/card-wool.jpg", "/images/card-nylon.jpg", "/images/card-plastic.jpg"];
+  const sampleLabels = ["Cotton", "Wool", "Nylon", "Plastic"];
+  const pickables: THREE.Object3D[] = [];
+  const rings: THREE.Mesh[] = [];
   sampleUrls.forEach((url, i) => {
+    const wrap = new THREE.Group();
+    wrap.position.set(-0.72 + i * 0.34, 0.17, 0.42);
+    wrap.userData.pick = { action: "fibre", value: sampleIds[i] };
     const card = makePictureCard(url, 0.26);
-    card.position.set(-0.72 + i * 0.34, 0.17, 0.42);
-    group.add(card);
+    const ring = prep(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 8, 24), metal(0x64c4d4)), false);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.02;
+    ring.visible = i === 0;
+    const tag = makeLabel(sampleLabels[i]);
+    tag.position.set(0, 0.22, 0.08);
+    wrap.add(card, ring, tag);
+    group.add(wrap);
+    pickables.push(wrap);
+    rings.push(ring);
   });
   const fibreImg: Record<string, string> = {
     cotton: "/images/card-cotton.jpg",
@@ -825,8 +841,12 @@ function fibresScene(): SceneApi {
 
   return {
     group,
+    pickables,
     update(sim) {
       const s = sim as FibresSim;
+      rings.forEach((ring, i) => {
+        ring.visible = s.fibre === sampleIds[i];
+      });
       const colors: Record<string, number> = {
         cotton: 0xf2efe4,
         wool: 0xd7c4a0,
@@ -971,6 +991,12 @@ export class Viewport {
   private host: HTMLElement;
   private pmrem: THREE.PMREMGenerator | null = null;
   onLook?: () => void;
+  onPick?: (action: string, value: string) => void;
+  private raycaster = new THREE.Raycaster();
+  private pointer = new THREE.Vector2();
+  private downX = 0;
+  private downY = 0;
+  private dragged = false;
 
   constructor(host: HTMLElement) {
     this.host = host;
@@ -1008,6 +1034,9 @@ export class Viewport {
     this.ro.observe(this.host);
     const onDown = (event: PointerEvent) => {
       this.dragging = true;
+      this.dragged = false;
+      this.downX = event.clientX;
+      this.downY = event.clientY;
       this.lastX = event.clientX;
       this.lastY = event.clientY;
       this.canvas.setPointerCapture(event.pointerId);
@@ -1016,6 +1045,7 @@ export class Viewport {
       if (!this.dragging) return;
       const dx = event.clientX - this.lastX;
       const dy = event.clientY - this.lastY;
+      if (Math.abs(event.clientX - this.downX) + Math.abs(event.clientY - this.downY) > 8) this.dragged = true;
       this.lastX = event.clientX;
       this.lastY = event.clientY;
       this.theta -= dx * 0.008;
@@ -1023,13 +1053,35 @@ export class Viewport {
       this.placeCamera();
       this.onLook?.();
     };
-    const onUp = () => {
+    const onUp = (event: PointerEvent) => {
       this.dragging = false;
+      if (!this.dragged) this.tryPick(event);
     };
     this.canvas.addEventListener("pointerdown", onDown);
     this.canvas.addEventListener("pointermove", onMove);
     this.canvas.addEventListener("pointerup", onUp);
     this.canvas.addEventListener("pointercancel", onUp);
+  }
+
+  private tryPick(event: PointerEvent): void {
+    if (!this.camera || !this.current?.pickables?.length) return;
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
+    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const hits = this.raycaster.intersectObjects(this.current.pickables, true);
+    const hit = hits[0];
+    if (!hit) return;
+    let node: THREE.Object3D | null = hit.object;
+    while (node) {
+      const pick = node.userData.pick as { action: string; value: string } | undefined;
+      if (pick) {
+        this.onPick?.(pick.action, pick.value);
+        return;
+      }
+      node = node.parent;
+    }
   }
 
   private resize(): void {

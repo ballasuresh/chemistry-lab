@@ -159,9 +159,9 @@ export const labs: Record<LabId, LabCopy> = {
     },
     testKicker: L("Try it", "ప్రయత్నం", "करके देखो"),
     testBody: L(
-      "Tap cotton, press Soak. Then tap nylon, press Soak. Then press Heat on one of them.",
-      "పత్తి నొక్కి Soak. తర్వాత నైలాన్ నొక్కి Soak. తర్వాత ఒకదానిపై Heat.",
-      "सूती चुनकर Soak दबाएँ। फिर नायलॉन चुनकर Soak। फिर एक पर Heat दबाएँ।",
+      "Do not tap the hanging cloth. Tap the Cotton picture below. Then press Soak in water.",
+      "వేలాడే బట్ట నొక్కవద్దు. కింద పత్తి చిత్రం నొక్కండి. తర్వాత నీటిలో తడుపు నొక్కండి.",
+      "लटके कपड़े पर न दबाएँ। नीचे सूती चित्र दबाएँ। फिर पानी में भिगोएँ दबाएँ।",
     ),
     need: L(
       "Soak two different fibres and heat-test one of them. The proof opens after that.",
@@ -251,9 +251,11 @@ export const labs: Record<LabId, LabCopy> = {
       },
     ],
     controls: {
-      soak: L("Soak in water", "నీటిలో తడుపు", "पानी में भिगोएँ"),
+      pickCloth: L("1. Tap a cloth name", "1. బట్ట పేరు నొక్కండి", "1. कपड़े का नाम दबाएँ"),
+      nowUsing: L("Now using: {name}", "ఇప్పుడు: {name}", "अभी: {name}"),
+      soak: L("2. Soak in water", "2. నీటిలో తడుపు", "2. पानी में भिगोएँ"),
       stretch: L("Stretch", "లాగు", "खींचें"),
-      heat: L("Heat test", "వేడి పరీక్ష", "ऊष्मा जाँच"),
+      heat: L("3. Heat test", "3. వేడి పరీక్ష", "3. ऊष्मा जाँच"),
       dry: L("Drying", "ఎండుతోంది", "सूख रहा है"),
       wet: L("Wet", "తడి", "गीला"),
       melt: L("Melts to a bead", "పూసలా కరుగుతుంది", "मनके की तरह पिघलता है"),

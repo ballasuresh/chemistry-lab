@@ -253,9 +253,9 @@ export const labs: Record<LabId, LabCopy> = {
     controls: {
       pickCloth: L("1. Tap a cloth name", "1. బట్ట పేరు నొక్కండి", "1. कपड़े का नाम दबाएँ"),
       nowUsing: L("Now using: {name}", "ఇప్పుడు: {name}", "अभी: {name}"),
-      soak: L("2. Soak in water", "2. నీటిలో తడుపు", "2. पानी में भिगोएँ"),
+      soak: L("Soak in water", "నీటిలో తడుపు", "पानी में भिगोएँ"),
       stretch: L("Stretch", "లాగు", "खींचें"),
-      heat: L("3. Heat test", "3. వేడి పరీక్ష", "3. ऊष्मा जाँच"),
+      heat: L("Heat test", "వేడి పరీక్ష", "ऊष्मा जाँच"),
       dry: L("Drying", "ఎండుతోంది", "सूख रहा है"),
       wet: L("Wet", "తడి", "गीला"),
       melt: L("Melts to a bead", "పూసలా కరుగుతుంది", "मनके की तरह पिघलता है"),
@@ -524,6 +524,8 @@ export const labs: Record<LabId, LabCopy> = {
     ],
     controls: {
       dip: L("Dip the metal", "లోహం ముంచు", "धातु डुबाएँ"),
+      pickMetal: L("1. Tap a metal", "1. లోహం నొక్కండి", "1. धातु दबाएँ"),
+      pickSolution: L("2. Tap a liquid", "2. ద్రావణం నొక్కండి", "2. घोल दबाएँ"),
       metal: L("Metal strip", "లోహపు పట్టీ", "धातु की पट्टी"),
       solution: L("Solution", "ద్రావణం", "घोल"),
       zn: L("Zinc", "జింకు", "जस्ता"),
@@ -919,6 +921,7 @@ export const labs: Record<LabId, LabCopy> = {
     controls: {
       power: L("Tester on", "టెస్టర్ ఆన్", "टेस्टर चालू"),
       powerOff: L("Tester off", "టెస్టర్ ఆఫ్", "टेस्टर बंद"),
+      pickLiquid: L("1. Tap a liquid", "1. ద్రవం నొక్కండి", "1. द्रव दबाएँ"),
       liquid: L("Liquid", "ద్రవం", "द्रव"),
       distilled: L("Distilled water", "డిస్టిల్డ్ నీరు", "आसुत जल"),
       tap: L("Tap water", "కుళాయి నీరు", "नल का पानी"),

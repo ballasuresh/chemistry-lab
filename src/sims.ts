@@ -279,6 +279,7 @@ export function applyAction(lab: LabId, sim: AnySim, action: string, value?: num
       if (action === "liquid" && typeof value === "string") {
         s.liquid = value as LiquidId;
         s.plating = false;
+        if (s.power) s.tested[s.liquid] = true;
       }
       if (action === "power") {
         s.power = !s.power;

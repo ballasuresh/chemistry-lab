@@ -220,9 +220,9 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
         <p class="using">${esc(fill(t(c.nowUsing, lang), { name: t(copy.choices[s.fibre], lang) }))}</p>
         <p class="safety">${esc(t(c.safety, lang))}</p>
         <div class="actions">
-          <button type="button" class="primary" data-action="soak">${esc(t(c.soak, lang))}</button>
+          <button type="button" class="primary" data-action="soak">2. ${esc(t(c.soak, lang))}</button>
           <button type="button" data-action="stretch">${esc(t(c.stretch, lang))}</button>
-          <button type="button" data-action="heat">${esc(t(c.heat, lang))}</button>
+          <button type="button" data-action="heat">3. ${esc(t(c.heat, lang))}</button>
         </div>`;
     }
     case "rusting": {
@@ -242,11 +242,11 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
       const metals: MetalId[] = ["zn", "fe", "cu", "ag"];
       const sols: SolutionId[] = ["cuso4", "feso4", "znso4"];
       return `
-        <p class="now">${esc(t(c.metal, lang))}</p>
+        <p class="now">${esc(t(c.pickMetal, lang))}</p>
         <div class="chip-row">${metals.map((id) => chip(id, t(c[id], lang), s.metal === id, "metal")).join("")}</div>
-        <p class="now">${esc(t(c.solution, lang))}</p>
+        <p class="now">${esc(t(c.pickSolution, lang))}</p>
         <div class="chip-row">${sols.map((id) => chip(id, t(c[id], lang), s.solution === id, "solution")).join("")}</div>
-        <div class="actions"><button type="button" class="primary" data-action="dip">${esc(t(c.dip, lang))}</button></div>`;
+        <div class="actions"><button type="button" class="primary" data-action="dip">3. ${esc(t(c.dip, lang))}</button></div>`;
     }
     case "fuels": {
       const s = sim as FuelsSim;
@@ -277,10 +277,10 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
       const s = sim as ElectrolyteSim;
       const liquids: LiquidId[] = ["distilled", "tap", "salt", "sugar", "lemon", "oil", "acid"];
       return `
-        <p class="now">${esc(t(c.liquid, lang))}</p>
+        <p class="now">${esc(t(c.pickLiquid, lang))}</p>
         <div class="chip-row">${liquids.map((id) => chip(id, t(c[id], lang), s.liquid === id, "liquid")).join("")}</div>
         <div class="actions">
-          <button type="button" class="primary" data-action="power">${esc(t(s.power ? c.powerOff : c.power, lang))}</button>
+          <button type="button" class="primary" data-action="power">2. ${esc(t(s.power ? c.powerOff : c.power, lang))}</button>
           <button type="button" data-action="plate">${esc(t(c.plate, lang))}</button>
         </div>`;
     }

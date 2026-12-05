@@ -413,6 +413,10 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
         ${todosHtml(labId, sim, lang)}
         <p class="status" id="status">${esc(live.status)}</p>
         <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
+        <div class="explain-card" id="live-explain-wrap">
+          <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
+          <p class="explain" id="explain">${esc(live.explain || t(copy.need, lang))}</p>
+        </div>
       </section>
       <section class="exp-controls">
         <p class="exp-label">${esc(t(shell.doButtons, lang))}</p>
@@ -458,12 +462,21 @@ function quizPanel(labId: LabId, lang: Lang, lesson: LessonState): string {
   const q = copy.questions[lesson.quizIndex];
   const selected = lesson.answers[lesson.quizIndex];
   const last = lesson.quizIndex === copy.questions.length - 1;
+  const key = QUIZ_ANSWERS[labId][lesson.quizIndex];
   const options = q.options
     .map(
       (opt, i) =>
-        `<button type="button" class="choice${selected === i ? " selected" : ""}" role="radio" data-option="${i}" aria-checked="${selected === i}">${esc(t(opt, lang))}</button>`,
+        `<button type="button" class="choice${selected === i ? " selected" : ""}${selected !== null && i === key ? " is-correct" : ""}${selected !== null && selected === i && i !== key ? " is-wrong" : ""}" role="radio" data-option="${i}" aria-checked="${selected === i}">${esc(t(opt, lang))}</button>`,
     )
     .join("");
+  const explainHtml =
+    selected === null
+      ? ""
+      : `<div class="explain-card quiz-explain ${selected === key ? "is-ok" : "is-bad"}">
+          <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
+          <p class="explain-result"><strong>${esc(t(selected === key ? shell.correct : shell.incorrect, lang))}</strong></p>
+          <p class="explain">${esc(t(q.why, lang))}</p>
+        </div>`;
   return `
     <p class="kicker">${esc(t(shell.quizKicker, lang))}</p>
     <p class="help">${esc(helpFor("quiz", lang))}</p>
@@ -472,6 +485,7 @@ function quizPanel(labId: LabId, lang: Lang, lesson: LessonState): string {
       <p class="lead" id="q-prompt">${esc(t(q.prompt, lang))}</p>
       ${options}
     </div>
+    ${explainHtml}
     <button type="button" class="primary" data-action="next"${selected === null ? " disabled" : ""}>${esc(t(last ? shell.submit : shell.next, lang))}</button>
   `;
 }
@@ -488,7 +502,7 @@ function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
       return `<li class="${ok ? "good" : "bad"}">
         <p>${esc(t(q.prompt, lang))}</p>
         <p><strong>${esc(t(ok ? shell.correct : shell.incorrect, lang))}</strong> · ${esc(t(shell.yourAnswer, lang))}: ${esc(label)}</p>
-        ${ok ? "" : `<p class="why">${esc(t(q.why, lang))}</p>`}
+        <p class="why"><strong>${esc(t(shell.explainBox, lang))}:</strong> ${esc(t(q.why, lang))}</p>
       </li>`;
     })
     .join("");

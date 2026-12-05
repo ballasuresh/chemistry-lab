@@ -619,6 +619,51 @@ h1 {
   background: #f7fcff;
 }
 
+.explain-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #f4fffb, #e4f7f1);
+  border: 1.5px solid #14b8a666;
+  box-shadow: inset 0 1px 0 #ffffffcc, 0 6px 14px #0d948815;
+}
+
+.explain-card .exp-label {
+  margin-bottom: 6px;
+}
+
+.explain-card .explain {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.explain-result {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.quiz-explain.is-ok {
+  background: linear-gradient(165deg, #f0fff4, #d9f7e4);
+  border-color: #18a85a88;
+}
+
+.quiz-explain.is-bad {
+  background: linear-gradient(165deg, #fff8f0, #ffe6d6);
+  border-color: #ff7a2888;
+}
+
+.choice.is-correct {
+  border-color: #18a85a !important;
+  box-shadow: inset 0 0 0 2px #18a85a66, 0 0 0 2px #18a85a33 !important;
+}
+
+.choice.is-wrong {
+  border-color: #e24a28 !important;
+  box-shadow: inset 0 0 0 2px #e24a2866 !important;
+}
+
 .record-table-wrap {
   margin-top: 16px;
   border: 1.5px solid #14b8a666;

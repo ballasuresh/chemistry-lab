@@ -68,12 +68,17 @@ export const shell = {
   recordNow: L("Now", "ఇప్పుడు", "अभी"),
   recordNote: L("Note", "గమనిక", "नोट"),
   questionBox: L("Question", "ప్రశ్న", "प्रश्न"),
+  explainBox: L("Explain", "వివరణ", "व्याख्या"),
   doButtons: L("Do these", "ఇవి చేయండి", "ये करें"),
   stepOf: L("Step {n} of 4 — {name}", "దశ {n} / 4 — {name}", "चरण {n} / 4 — {name}"),
   coachPredict: L("Tap one answer. Then press the green button.", "ఒక సమాధానం నొక్కి, ఆకుపచ్చ బటన్ నొక్కండి.", "एक जवाब चुनें। फिर हरा बटन दबाएँ।"),
   coachTest: L("Do every job in the list. Watch the 3D picture.", "జాబితాలోని ప్రతి పని చేయండి. 3D చిత్రం చూడండి.", "सूची का हर काम करें। 3D चित्र देखें।"),
   coachProve: L("Read why it happened. Then start 4 questions.", "ఎందుకు జరిగిందో చదవండి. తర్వాత 4 ప్రశ్నలు.", "क्यों हुआ, पढ़ें। फिर 4 प्रश्न शुरू करें।"),
-  coachQuiz: L("Tap one answer, then Next. Four questions finish the lab.", "ఒక సమాధానం నొక్కి, తర్వాతి ప్రశ్న. 4 ప్రశ్నలు అయితే ప్రయోగం పూర్తి.", "एक जवाब चुनें, फिर अगला प्रश्न। 4 प्रश्न पूरे तो प्रयोग पूरा।"),
+  coachQuiz: L(
+    "Tap one answer. Read the explain. Then press Next.",
+    "ఒక సమాధానం నొక్కండి. వివరణ చదవండి. తర్వాతి ప్రశ్న నొక్కండి.",
+    "एक जवाब चुनें। व्याख्या पढ़ें। फिर अगला दबाएँ।",
+  ),
   coachDone: L("You finished all 4 steps. Marks are below. Open another lab.", "4 దశలు అయ్యాయి. మార్కులు కింద. ఇంకో ప్రయోగం తెరవండి.", "चारों चरण पूरे। अंक नीचे हैं। दूसरा प्रयोग खोलें।"),
   todos: {
     soak2: L("Soak cotton, then soak nylon", "పత్తి తడపండి, తర్వాత నైలాన్", "सूती भिगोएँ, फिर नायलॉन"),

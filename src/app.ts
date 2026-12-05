@@ -178,9 +178,9 @@ export function startApp(root: HTMLElement): void {
     if (rebuildPanel) {
       const live = liveView(lesson.labId, sim, lang);
       const keepScroll = lastPanelLab === lesson.labId && lastPanelPhase === lesson.phase;
-      const prev = panel.scrollTop;
+      const prev = shellEl.scrollTop;
       panel.innerHTML = renderPanel(lang, lesson, sim, live, pending, viewport?.mode === "2d");
-      panel.scrollTop = keepScroll ? prev : 0;
+      shellEl.scrollTop = keepScroll ? prev : 0;
       lastPanelLab = lesson.labId;
       lastPanelPhase = lesson.phase;
     }

@@ -126,6 +126,34 @@ a:focus-visible {
   margin: 0 auto;
   padding: 12px 14px 14px;
   display: flex;
+  /* One scrollbar only — right side, when content needs it */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #14b8a6 #e8f4f2;
+}
+
+.app::-webkit-scrollbar {
+  width: 12px;
+}
+
+.app::-webkit-scrollbar-track {
+  background: #e8f4f2;
+  border-radius: 999px;
+  margin: 8px 0;
+}
+
+.app::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2fe0cf, #0d9488);
+  border: 3px solid #e8f4f2;
+  border-radius: 999px;
+}
+
+.app::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffd24a, #ffb000);
 }
 
 /* Lab run: bigger experiment image, compact chrome under it */
@@ -181,11 +209,25 @@ a:focus-visible {
 }
 
 .app.lab-mode .stage {
-  grid-template-rows: minmax(340px, 64%) minmax(160px, 1fr);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  grid-template-rows: none;
   gap: 10px;
 }
 
+.app.lab-mode .viewport {
+  flex: 0 0 auto;
+  height: min(62vh, 620px);
+  min-height: 340px;
+}
+
 .app.lab-mode .panel {
+  flex: 0 0 auto;
+  overflow: visible;
+  min-height: 0;
   padding: 10px 12px 12px;
 }
 
@@ -234,38 +276,7 @@ a:focus-visible {
   margin-top: 4px;
 }
 
-/* Soft teal scrollbar — phone + laptop */
-.panel,
-.hub {
-  scrollbar-width: thin;
-  scrollbar-color: #14b8a6 #e6f7f5;
-  scrollbar-gutter: stable;
-}
-
-.panel::-webkit-scrollbar,
-.hub::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.panel::-webkit-scrollbar-track,
-.hub::-webkit-scrollbar-track {
-  background: #e6f7f5;
-  border-radius: 999px;
-  margin: 6px 0;
-}
-
-.panel::-webkit-scrollbar-thumb,
-.hub::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #2fe0cf, #0d9488);
-  border: 2px solid #e6f7f5;
-  border-radius: 999px;
-}
-
-.panel::-webkit-scrollbar-thumb:hover,
-.hub::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ffd24a, #ffb000);
-}
+/* Nested areas never get their own scrollbar — only .app scrolls */
 
 #main {
   display: contents;
@@ -405,13 +416,13 @@ h1 {
 }
 
 .stage {
-  flex: 1;
-  /* Sketch layout: experiment on top, panel under (laptop + phone) */
-  grid-template-columns: 1fr;
-  grid-template-rows: minmax(300px, 56%) minmax(180px, 1fr);
+  flex: 0 0 auto;
+  /* Sketch layout: experiment on top, panel under — one page scroll */
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   min-height: 0;
-  display: grid;
+  height: auto;
 }
 
 .viewport,
@@ -429,6 +440,9 @@ h1 {
   overflow: hidden;
   border: 2px solid #14b8a688;
   box-shadow: 0 12px 28px #0d948822, inset 0 1px 0 #ffffffee;
+  flex: 0 0 auto;
+  height: min(56vh, 560px);
+  min-height: 280px;
 }
 
 .viewport canvas {
@@ -462,10 +476,8 @@ h1 {
 .panel {
   background: #ffffff;
   padding: 14px 14px 16px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
+  flex: 0 0 auto;
 }
 
 .experiment-board {
@@ -958,9 +970,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .hub {
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 0;
-  overflow: auto;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1362,13 +1374,20 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .stage {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(230px, 44dvh) minmax(0, 1fr);
     gap: 10px;
   }
 
+  .viewport {
+    height: min(44dvh, 420px);
+    min-height: 220px;
+  }
+
+  .app.lab-mode .viewport {
+    height: min(48dvh, 460px);
+    min-height: 240px;
+  }
+
   .app.lab-mode .stage {
-    grid-template-rows: minmax(250px, 48dvh) minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -1436,12 +1455,14 @@ input[type="range"]::-moz-range-thumb {
     padding-bottom: 8px;
   }
 
-  .stage {
-    grid-template-rows: minmax(220px, 50%) minmax(0, 1fr);
+  .viewport {
+    height: min(50vh, 420px);
+    min-height: 200px;
   }
 
-  .app.lab-mode .stage {
-    grid-template-rows: minmax(240px, 58%) minmax(0, 1fr);
+  .app.lab-mode .viewport {
+    height: min(56vh, 480px);
+    min-height: 220px;
   }
 
   .steps li {
@@ -1452,8 +1473,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (min-width: 1100px) {
-  .app.lab-mode .stage {
-    grid-template-rows: minmax(380px, 68%) minmax(150px, 1fr);
+  .app.lab-mode .viewport {
+    height: min(68vh, 680px);
+    min-height: 380px;
   }
 }
 

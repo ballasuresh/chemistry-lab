@@ -5,10 +5,10 @@
   --teal-dark: #0b7f74;
   --ink: #10243a;
   --ink-soft: #2f5d78;
-  --surface: #eef9ff;
+  --surface: #ffffff;
   --surface-2: #fff8e8;
   --line: #0b7f7455;
-  --panel: #ffffffef;
+  --panel: #ffffff;
   --chemistry: #12b3a4;
   --biology: #2fbe55;
   --maths: #3d6dff;
@@ -25,15 +25,15 @@
   --heat: #ff7a28;
   --rust: #e24a28;
   --ions: #6a5cff;
-  --liquid-water: #7ad7ff;
-  --liquid-clear: #e8f8ff;
-  --liquid-salt: #9fd0ff;
-  --liquid-blue: #2f7dff;
-  --liquid-green: #3dcc7a;
-  --liquid-oil: #ffc857;
-  --liquid-lemon: #ffe566;
-  --liquid-acid: #ff9f68;
-  --liquid-sugar: #ffd9a8;
+  --liquid-water: #2f9dff;
+  --liquid-clear: #eaf6ff;
+  --liquid-salt: #f4f7fb;
+  --liquid-blue: #1e6fff;
+  --liquid-green: #22b86a;
+  --liquid-oil: #ffb000;
+  --liquid-lemon: #ffe033;
+  --liquid-acid: #ff7a3a;
+  --liquid-sugar: #ffc978;
   --highlight: #ff4fd8;
   --focus: #ffd24a;
   --radius: 22px;
@@ -58,12 +58,7 @@ body {
   font-family: var(--font);
   font-synthesis: none;
   color: var(--ink);
-  background:
-    radial-gradient(920px 440px at 0% -12%, #ffffff 0%, transparent 58%),
-    radial-gradient(760px 360px at 100% 0%, #b9f3ff 0%, transparent 52%),
-    radial-gradient(680px 320px at 70% 110%, #ffe7a8 0%, transparent 48%),
-    radial-gradient(520px 280px at 20% 100%, #d8ffd0 0%, transparent 45%),
-    var(--surface);
+  background: #ffffff;
   font-weight: 400;
   line-height: 1.45;
 }
@@ -305,10 +300,10 @@ h1 {
 
 .stage {
   flex: 1;
-  /* Laptop default: experiment | controls side by side */
-  grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.95fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 14px;
+  /* Sketch layout: experiment on top, panel under (laptop + phone) */
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(280px, 50%) minmax(220px, 1fr);
+  gap: 12px;
   min-height: 0;
   display: grid;
 }
@@ -323,12 +318,11 @@ h1 {
 }
 
 .viewport {
-  background:
-    radial-gradient(100% 80% at 50% 0%, #ffffff 0%, #eaf8ff 42%, #cfefff 100%);
+  background: #ffffff;
   position: relative;
   overflow: hidden;
   border: 2px solid #14b8a688;
-  box-shadow: 0 16px 36px #0d948830, inset 0 1px 0 #ffffffee;
+  box-shadow: 0 12px 28px #0d948822, inset 0 1px 0 #ffffffee;
 }
 
 .viewport canvas {
@@ -360,16 +354,17 @@ h1 {
 }
 
 .panel {
-  background: linear-gradient(180deg, #fffffff2, #eef9fff0 55%, #fff8eef0);
+  background: #ffffff;
   padding: 14px 14px 16px;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
 .experiment-board {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 12px;
   margin-top: 10px;
   align-items: stretch;
@@ -480,19 +475,19 @@ h1 {
   vertical-align: -2px;
 }
 
-.liquid-chip.distilled::before { background: var(--liquid-clear); }
+.liquid-chip.distilled::before { background: var(--liquid-clear); box-shadow: 0 0 0 1px #8ab4c8 inset; }
 .liquid-chip.tap::before { background: var(--liquid-water); }
-.liquid-chip.salt::before { background: var(--liquid-salt); }
+.liquid-chip.salt::before { background: linear-gradient(145deg, #ffffff, #e8eef4); box-shadow: 0 0 0 1px #9aa8b4 inset; }
 .liquid-chip.sugar::before { background: var(--liquid-sugar); }
 .liquid-chip.lemon::before { background: var(--liquid-lemon); }
 .liquid-chip.oil::before { background: var(--liquid-oil); }
 .liquid-chip.acid::before { background: var(--liquid-acid); }
 .liquid-chip.cuso4::before { background: var(--liquid-blue); }
 .liquid-chip.feso4::before { background: var(--liquid-green); }
-.liquid-chip.znso4::before { background: #d9eef7; }
-.liquid-chip.air::before { background: #cfefff; }
+.liquid-chip.znso4::before { background: #c8e6f0; }
+.liquid-chip.air::before { background: #d9ecf5; }
 .liquid-chip.water::before { background: var(--liquid-water); }
-.liquid-chip.both::before { background: linear-gradient(90deg, #cfefff, var(--liquid-water)); }
+.liquid-chip.both::before { background: linear-gradient(90deg, #d9ecf5, var(--liquid-water)); }
 
 .kicker {
   letter-spacing: 0.08em;
@@ -1231,35 +1226,8 @@ input[type="range"]::-moz-range-thumb {
   font-size: 0.92rem;
 }
 
-/* Wide laptop / desktop: Question | Buttons still adjacent inside panel */
-@media (min-width: 1180px) {
-  .experiment-board {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-}
-
-/* Tablet / small laptop: keep side-by-side stage, stack board */
-@media (max-width: 1100px) and (min-width: 761px) {
-  .stage {
-    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
-    gap: 12px;
-  }
-
-  .app {
-    max-width: 100%;
-    padding-inline: 10px;
-  }
-}
-
-/* Phone landscape / large phone: Question | Buttons side by side under experiment */
-@media (min-width: 520px) and (max-width: 760px) {
-  .experiment-board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-/* Phone + narrow: stack experiment on top, panel below */
-@media (max-width: 760px) {
+/* Phone: stack Question / Buttons; keep experiment → panel one under one */
+@media (max-width: 700px) {
   .meter-line {
     grid-template-columns: 14px 1fr auto;
   }
@@ -1336,8 +1304,7 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-/* Short landscape phone / laptop height: prefer side-by-side if wide enough */
-@media (max-height: 640px) and (min-width: 761px) {
+@media (max-height: 640px) and (min-width: 701px) {
   h1 {
     font-size: 1.2rem;
   }
@@ -1349,8 +1316,7 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .stage {
-    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.95fr);
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 46%) minmax(0, 1fr);
   }
 
   .steps li {
@@ -1360,7 +1326,6 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-/* Tall phones in portrait already covered; tiny width tweak */
 @media (max-width: 420px) {
   .langs button {
     min-width: 42px;

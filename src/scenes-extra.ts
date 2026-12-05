@@ -63,14 +63,17 @@ function solid(color: number, emissive = 0x000000): THREE.MeshStandardMaterial {
 
 function stage(): THREE.Group {
   const group = new THREE.Group();
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(2.5, 48), matte(0xd7f3f7));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(2.5, 48), matte(0xffffff));
   disc.rotation.x = -Math.PI / 2;
   disc.receiveShadow = true;
-  const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.2), matte(0xf7fcfd));
-  table.position.y = 0.08;
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.04, 1.28), matte(0x14b8a6));
+  lip.position.y = 0.06;
+  lip.castShadow = true;
+  const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.2), matte(0xf4f7fa));
+  table.position.y = 0.1;
   table.castShadow = true;
   table.receiveShadow = true;
-  group.add(disc, table);
+  group.add(disc, lip, table);
   return group;
 }
 

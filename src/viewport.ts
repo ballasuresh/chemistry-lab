@@ -8,7 +8,7 @@ import { drawExtra2d, EXTRA_FRAMING, extraScene } from "./scenes-extra";
 import { absorbOf, conducts, doesReact, fuelReserves, rustAmount } from "./sims";
 import { prefersReducedMotion } from "./util";
 
-const TEAL = 0x0f6f6a;
+const STEEL = 0x5f6f78;
 
 type SceneApi = {
   group: THREE.Group;
@@ -56,8 +56,8 @@ function matte(color: number, extra: Record<string, unknown> = {}): THREE.MeshSt
   return new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.04, ...extra });
 }
 
-function metal(color = TEAL, extra: Record<string, unknown> = {}): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.28, metalness: 0.72, ...extra });
+function metal(color = STEEL, extra: Record<string, unknown> = {}): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.68, ...extra });
 }
 
 function glass(): THREE.MeshPhysicalMaterial {
@@ -210,15 +210,15 @@ function addLights(scene: THREE.Scene): THREE.DirectionalLight {
 
 function addGround(group: THREE.Group): void {
   const disc = prep(
-    new THREE.Mesh(new THREE.CircleGeometry(3.15, 96), matte(0xeaf6fb, { roughness: 1 })),
+    new THREE.Mesh(new THREE.CircleGeometry(3.15, 96), matte(0xffffff, { roughness: 1 })),
     false,
   );
   disc.rotation.x = -Math.PI / 2;
   group.add(disc);
 
   const halo = new THREE.Mesh(
-    new THREE.RingGeometry(2.35, 3.15, 96),
-    new THREE.MeshBasicMaterial({ color: 0xb9e8f5, transparent: true, opacity: 0.42, side: THREE.DoubleSide }),
+    new THREE.RingGeometry(2.45, 3.15, 96),
+    new THREE.MeshBasicMaterial({ color: 0xd7e3ea, transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
   );
   halo.rotation.x = -Math.PI / 2;
   halo.position.y = 0.003;
@@ -229,7 +229,7 @@ function addGround(group: THREE.Group): void {
   group.add(lip);
 
   const table = prep(
-    new THREE.Mesh(new RoundedBoxGeometry(2.34, 0.08, 1.22, 5, 0.055), matte(0xffffff, { roughness: 0.22, metalness: 0.06 })),
+    new THREE.Mesh(new RoundedBoxGeometry(2.34, 0.08, 1.22, 5, 0.055), matte(0xf7fafc, { roughness: 0.35, metalness: 0.04 })),
   );
   table.position.y = 0.1;
   group.add(table);
@@ -542,9 +542,9 @@ function displacementScene(): SceneApi {
   beaker.position.set(0.22, 0.145, 0);
   group.add(beaker);
 
-  const fluid = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.255, 0.3, 40), liquid(0x2a6db4, 0.62)), false);
+  const fluid = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.255, 0.3, 40), liquid(0x1e6fff, 0.78)), false);
   fluid.position.set(0.22, 0.3, 0);
-  const meniscus = prep(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 8, 32), liquid(0x2a6db4, 0.45)), false);
+  const meniscus = prep(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 8, 32), liquid(0x1e6fff, 0.55)), false);
   meniscus.rotation.x = Math.PI / 2;
   meniscus.position.set(0.22, 0.45, 0);
   group.add(fluid, meniscus);
@@ -573,8 +573,8 @@ function displacementScene(): SceneApi {
     group,
     update(sim, time) {
       const s = sim as DisplacementSim;
-      const colors: Record<string, number> = { cuso4: 0x2f7dff, feso4: 0x3dcc7a, znso4: 0xb8e4f4 };
-      const afterColors: Record<string, number> = { cuso4: 0xb8e4f4, feso4: 0x9fd0ff, znso4: 0xd9eef7 };
+      const colors: Record<string, number> = { cuso4: 0x1e6fff, feso4: 0x22b86a, znso4: 0x9fd0e8 };
+      const afterColors: Record<string, number> = { cuso4: 0xa8d4ea, feso4: 0x7ec8e8, znso4: 0xd5e8f0 };
       const metalCol: Record<string, number> = { zn: 0xb8c0c8, fe: 0x8a9098, cu: 0xb87333, ag: 0xe4e8ec };
       (fluid.material as THREE.MeshPhysicalMaterial).color.setHex(colors[s.solution]);
       (meniscus.material as THREE.MeshPhysicalMaterial).color.setHex(colors[s.solution]);
@@ -635,24 +635,31 @@ function fuelsScene(): SceneApi {
   window.position.set(0.62, 0.28, 0.18);
   group.add(furnace, window);
 
-  const tower = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.28, 24), metal()));
+  const tower = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 1.28, 24), metal(0x4a5963, { roughness: 0.4, metalness: 0.75 })));
   tower.position.set(0.62, 0.98, 0);
-  const cap = prep(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.16, 16), metal()));
+  const cap = prep(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.16, 16), metal(0x4a5963, { roughness: 0.4, metalness: 0.75 })));
   cap.position.set(0.62, 1.7, 0);
   group.add(tower, cap);
 
   const flasks: THREE.Mesh[] = [];
   const heights = [1.42, 1.18, 0.94, 0.7];
-  const flaskColors = [0x9fd0e0, 0xf0d478, 0xd4a24a, 0x3a3228];
+  // petrol · kerosene · diesel · bitumen — bright so flasks read on white bg
+  const flaskColors = [0x2f9dff, 0xffe033, 0xff8a1a, 0x2a2218];
+  const flaskOpacity = [0.88, 0.9, 0.92, 0.95];
   heights.forEach((hy, i) => {
-    const arm = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.28, 10), metal()));
+    const arm = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 12), metal(0x6a7a84)));
     arm.rotation.z = Math.PI / 2;
-    arm.position.set(0.84, hy, 0);
-    const flask = prep(new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), liquid(flaskColors[i], 0.7)));
-    flask.position.set(1.02, hy - 0.04, 0);
-    const neck = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.08, 10), glass()));
-    neck.position.set(1.02, hy + 0.05, 0);
-    group.add(arm, flask, neck);
+    arm.position.set(0.86, hy, 0);
+    const bulb = prep(new THREE.Mesh(new THREE.SphereGeometry(0.095, 24, 18), glass()));
+    bulb.position.set(1.06, hy - 0.02, 0);
+    const flask = prep(new THREE.Mesh(new THREE.SphereGeometry(0.078, 22, 16), liquid(flaskColors[i], flaskOpacity[i])), false);
+    flask.position.set(1.06, hy - 0.03, 0);
+    const neck = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.1, 14), glass()));
+    neck.position.set(1.06, hy + 0.08, 0);
+    const rim = prep(new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 20), metal(0xd5eef2, { metalness: 0.2, roughness: 0.3 })));
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(1.06, hy + 0.13, 0);
+    group.add(arm, bulb, flask, neck, rim);
     flasks.push(flask);
   });
 
@@ -696,9 +703,22 @@ function electrolyteScene(): SceneApi {
   const beaker = makeBeaker(0.3, 0.46);
   beaker.position.set(0, 0.145, 0);
   group.add(beaker);
-  const fluid = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.27, 0.26, 40), liquid(0x7ec8e8, 0.55)), false);
+  const fluid = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.27, 0.26, 40), liquid(0x2f9dff, 0.72)), false);
   fluid.position.set(0, 0.28, 0);
   group.add(fluid);
+
+  const saltCrystals: THREE.Mesh[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    const crystal = prep(
+      new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.028, 0.028), matte(0xffffff, { roughness: 0.35, metalness: 0.05 })),
+      false,
+    );
+    crystal.position.set(((i % 5) - 2) * 0.05, 0.18 + (i % 3) * 0.02, ((i % 3) - 1) * 0.04);
+    crystal.rotation.set(0.4 * i, 0.5 * i, 0.2 * i);
+    crystal.visible = false;
+    group.add(crystal);
+    saltCrystals.push(crystal);
+  }
 
   const left = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.52, 12), metal(0x44484c)));
   const right = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.52, 12), metal(0xb87333)));
@@ -755,16 +775,29 @@ function electrolyteScene(): SceneApi {
     update(sim, time) {
       const s = sim as ElectrolyteSim;
       const colors: Record<string, number> = {
-        distilled: 0xe8f8ff,
-        tap: 0x7ad7ff,
-        salt: 0x9fd0ff,
-        sugar: 0xffd9a8,
-        lemon: 0xffe566,
-        oil: 0xffc857,
-        acid: 0xff9f68,
+        distilled: 0xeaf6ff,
+        tap: 0x2f9dff,
+        salt: 0xf4f7fb,
+        sugar: 0xffc978,
+        lemon: 0xffe033,
+        oil: 0xffb000,
+        acid: 0xff7a3a,
       };
-      (fluid.material as THREE.MeshPhysicalMaterial).color.setHex(s.plating ? 0x2f7dff : colors[s.liquid]);
-      (fluid.material as THREE.MeshPhysicalMaterial).opacity = s.liquid === "distilled" ? 0.22 : s.liquid === "oil" ? 0.78 : 0.58;
+      const opacities: Record<string, number> = {
+        distilled: 0.18,
+        tap: 0.78,
+        salt: 0.82,
+        sugar: 0.72,
+        lemon: 0.8,
+        oil: 0.9,
+        acid: 0.78,
+      };
+      const mat = fluid.material as THREE.MeshPhysicalMaterial;
+      mat.color.setHex(s.plating ? 0x1e6fff : colors[s.liquid]);
+      mat.opacity = s.plating ? 0.85 : opacities[s.liquid];
+      saltCrystals.forEach((c) => {
+        c.visible = s.liquid === "salt" && !s.plating;
+      });
       const glow = s.power ? conducts(s.liquid) : 0;
       ledMat.emissiveIntensity = 0.12 + glow * 2.6;
       ledMat.color.set(glow > 0.15 ? 0x7ef0ff : 0x8aa0a8);
@@ -815,7 +848,7 @@ function fibresScene(): SceneApi {
 
   const bowl = makeBeaker(0.16, 0.16);
   bowl.position.set(0.72, 0.145, 0.18);
-  const water = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.145, 0.08, 28), liquid(0x7ec8e8, 0.5)), false);
+  const water = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.145, 0.08, 28), liquid(0x2f9dff, 0.72)), false);
   water.position.set(0.72, 0.2, 0.18);
   group.add(bowl, water);
 

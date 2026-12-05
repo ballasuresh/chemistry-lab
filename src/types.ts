@@ -1,5 +1,18 @@
 export type Lang = "en" | "te" | "hi";
-export type Phase = "predict" | "test" | "prove" | "quiz" | "done";
+export type Phase =
+  | "discover"
+  | "predict"
+  | "prepare"
+  | "test"
+  | "observe"
+  | "prove"
+  | "quiz"
+  | "done";
+
+export interface TrialRow {
+  settings: string;
+  result: string;
+}
 
 export const SUBJECT_IDS = ["chemistry", "biology", "maths", "physics"] as const;
 export type SubjectId = (typeof SUBJECT_IDS)[number];
@@ -65,6 +78,7 @@ export interface LessonState {
   prediction: string | null;
   quizIndex: number;
   answers: Array<number | null>;
+  trials: TrialRow[];
 }
 
 export interface LabScore {

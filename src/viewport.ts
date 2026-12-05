@@ -1075,6 +1075,8 @@ export class Viewport {
   private pmrem: THREE.PMREMGenerator | null = null;
   onLook?: () => void;
   onPick?: (action: string, value: string) => void;
+  onAdjust?: (dx: number) => void;
+  adjustEnabled = false;
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
   private downX = 0;
@@ -1131,6 +1133,11 @@ export class Viewport {
       if (Math.abs(event.clientX - this.downX) + Math.abs(event.clientY - this.downY) > 8) this.dragged = true;
       this.lastX = event.clientX;
       this.lastY = event.clientY;
+      // Coworker-style: horizontal drag changes the main control; vertical looks around.
+      if (this.adjustEnabled && this.onAdjust && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        this.onAdjust(dx);
+        return;
+      }
       this.theta -= dx * 0.008;
       this.phi = Math.min(1.42, Math.max(0.38, this.phi - dy * 0.008));
       this.placeCamera();

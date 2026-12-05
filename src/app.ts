@@ -6,15 +6,17 @@ import { subjectOf } from "./types";
 import { fill, isLabId, isLang, isSubject, loadLang, loadProgress, minutesSince, report, saveLang, saveProgress, t } from "./util";
 import { parseRoute, pushRoute } from "./routes";
 import { DEMO_LAB, renderHeader, renderHome, renderHub, renderPanel, scoreOf, todoState } from "./ui";
+import { nudgeAdjust, primaryAdjust, readAdjustValue } from "./lab-adjust";
 import { Viewport } from "./viewport";
 
 function freshLesson(labId: LabId): LessonState {
   return {
     labId,
-    phase: "predict",
+    phase: "discover",
     prediction: null,
     quizIndex: 0,
     answers: labs[labId].questions.map(() => null),
+    trials: [],
   };
 }
 
@@ -139,12 +141,28 @@ export function startApp(root: HTMLElement): void {
       };
       viewport.onPick = (action, value) => {
         if (!lesson || !sim) return;
-        if (lesson.phase !== "test" && lesson.phase !== "prove") return;
+        if (lesson.phase !== "test" && lesson.phase !== "observe" && lesson.phase !== "prove") return;
         sim = applyAction(lesson.labId, sim, action, value);
         viewport?.setSim(sim);
         paint(true);
       };
+      viewport.onAdjust = (dx) => {
+        if (!lesson || !sim) return;
+        if (lesson.phase !== "test" && lesson.phase !== "observe") return;
+        const current = readAdjustValue(lesson.labId, sim as unknown as Record<string, unknown>);
+        const spec = primaryAdjust(lesson.labId);
+        if (current === null || !spec) return;
+        const next = nudgeAdjust(lesson.labId, current, dx);
+        if (next === current) return;
+        sim = applyAction(lesson.labId, sim, spec.action, next);
+        viewport?.setSim(sim);
+        paint(false);
+        updateLive();
+      };
       activeLab = null;
+    }
+    if (viewport) {
+      viewport.adjustEnabled = lesson.phase === "test" || lesson.phase === "observe";
     }
     if (activeLab !== lesson.labId) {
       viewport?.setLab(lesson.labId);
@@ -295,13 +313,43 @@ export function startApp(root: HTMLElement): void {
       paint(true);
       return;
     }
+    if (action === "mission-next") {
+      if (lesson.phase === "discover") {
+        lesson = { ...lesson, phase: "predict" };
+        paint(true);
+        return;
+      }
+      if (lesson.phase === "prepare") {
+        lesson = { ...lesson, phase: "test" };
+        paint(true);
+        return;
+      }
+    }
     if (action === "lock" && pending && lesson.phase === "predict") {
-      lesson = { ...lesson, prediction: pending, phase: "test" };
-      report("predicted", { lab: lesson.labId, prediction: pending, progress: 0.25 });
+      lesson = { ...lesson, prediction: pending, phase: "prepare" };
+      report("predicted", { lab: lesson.labId, prediction: pending, progress: 0.2 });
       paint(true);
       return;
     }
-    if (action === "prove" && lesson.phase === "test" && liveView(lesson.labId, sim, lang).proofReady) {
+    if (action === "to-observe" && lesson.phase === "test" && liveView(lesson.labId, sim, lang).proofReady) {
+      lesson = { ...lesson, phase: "observe" };
+      paint(true);
+      return;
+    }
+    if (action === "record-trial" && lesson.phase === "observe") {
+      const live = liveView(lesson.labId, sim, lang);
+      const settings = live.stats.map((s) => `${s.label}: ${s.value}`).join(" · ") || live.status;
+      const result = live.explain || live.formulaLive || live.status;
+      lesson = {
+        ...lesson,
+        trials: [...lesson.trials, { settings, result }],
+      };
+      paint(true);
+      return;
+    }
+    if (action === "prove" && (lesson.phase === "observe" || lesson.phase === "test")) {
+      if (lesson.phase === "observe" && lesson.trials.length < 1) return;
+      if (lesson.phase === "test" && !liveView(lesson.labId, sim, lang).proofReady) return;
       lesson = { ...lesson, phase: "prove" };
       paint(true);
       return;
@@ -335,7 +383,7 @@ export function startApp(root: HTMLElement): void {
       openLab(lesson.labId);
       return;
     }
-    if (action && (lesson.phase === "test" || lesson.phase === "prove")) {
+    if (action && (lesson.phase === "test" || lesson.phase === "observe" || lesson.phase === "prove")) {
       sim = applyAction(lesson.labId, sim, action, value);
       viewport?.setSim(sim);
       paint(true);
@@ -345,6 +393,7 @@ export function startApp(root: HTMLElement): void {
   root.addEventListener("input", (event) => {
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || !lesson || !sim) return;
+    if (lesson.phase !== "test" && lesson.phase !== "observe" && lesson.phase !== "prove") return;
     const action = target.dataset.action;
     if (!action || target.type !== "range") return;
     sim = applyAction(lesson.labId, sim, action, Number(target.value));
@@ -381,7 +430,7 @@ export function startApp(root: HTMLElement): void {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     clock += dt;
-    if (lesson && sim && (lesson.phase === "test" || lesson.phase === "prove")) {
+    if (lesson && sim && (lesson.phase === "test" || lesson.phase === "observe" || lesson.phase === "prove")) {
       sim = stepSim(lesson.labId, sim, dt);
       viewport?.setSim(sim);
       updateLive();

@@ -2,8 +2,6 @@ import { CHOICE_IDS, CORRECT, QUIZ_ANSWERS, labs, shell } from "./i18n";
 import type { LabCopy } from "./i18n";
 import type { LabId, Lang, LessonState, LiveView, Phase, ProgressMap, SubjectId } from "./types";
 import { isExtraLab, LAB_IDS, labsFor, subjectOf } from "./types";
-
-export const DEMO_LAB: LabId = "stars";
 import { esc, fill, t } from "./util";
 import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, LiquidId, MetalId, RustingSim, SolutionId } from "./sims";
 import { conducts } from "./sims";
@@ -11,8 +9,11 @@ import { BIOLOGY_POSTERS } from "./biology-i18n";
 import { EXTRA_POSTERS } from "./i18n-extra";
 import { extraTodos, type ExtraSim } from "./sims-extra";
 import { extraTestControls } from "./ui-extra";
+import { primaryAdjust } from "./lab-adjust";
 
-const PHASES = ["predict", "test", "prove", "quiz"] as const;
+export const DEMO_LAB: LabId = "stars";
+
+const PHASES = ["discover", "predict", "prepare", "test", "observe", "prove", "quiz"] as const;
 
 const POSTERS: Record<LabId, string> = {
   fibres: "/images/poster-fibres.jpg",
@@ -78,7 +79,7 @@ export function todoState(labId: LabId, sim: AnySim): { id: TodoId; done: boolea
 }
 
 function stepClass(phase: Phase, current: Phase): string {
-  const order = ["predict", "test", "prove", "quiz", "done"];
+  const order = ["discover", "predict", "prepare", "test", "observe", "prove", "quiz", "done"];
   const a = order.indexOf(phase);
   const b = order.indexOf(current === "done" ? "quiz" : current);
   if (phase === current) return "current";
@@ -87,11 +88,63 @@ function stepClass(phase: Phase, current: Phase): string {
 }
 
 function helpFor(phase: Phase, lang: Lang): string {
+  if (phase === "discover") return t(shell.discoverTitle, lang);
   if (phase === "predict") return t(shell.coachPredict, lang);
+  if (phase === "prepare") return t(shell.prepareBody, lang);
   if (phase === "test") return t(shell.coachTest, lang);
+  if (phase === "observe") return t(shell.observeBody, lang);
   if (phase === "prove") return t(shell.coachProve, lang);
   if (phase === "quiz") return t(shell.coachQuiz, lang);
   return t(shell.coachDone, lang);
+}
+
+function missionBanner(labId: LabId, lang: Lang): string {
+  const copy = labs[labId];
+  return `
+    <section class="mission-banner">
+      <p class="mission-kicker">${esc(t(shell.missionKicker, lang))} · ${esc(t(shell.classBand, lang))}</p>
+      <p class="mission-label">${esc(t(shell.yourMission, lang))}</p>
+      <h2 class="mission-title">${esc(t(copy.job, lang))}</h2>
+      <p class="mission-lead">${esc(t(copy.hook, lang))}</p>
+    </section>`;
+}
+
+function imageGuide(labId: LabId, lang: Lang): string {
+  const canDrag = Boolean(primaryAdjust(labId));
+  return `
+    <aside class="image-guide" aria-label="${esc(t(shell.imageGuide, lang))}">
+      <p class="exp-label">${esc(t(shell.liveBench, lang))} · ${esc(t(shell.imageGuide, lang))}</p>
+      <ul>
+        <li>${esc(canDrag ? t(shell.imageDrag, lang) : t(shell.imageTap, lang))}</li>
+        <li>${esc(t(shell.imageLook, lang))}</li>
+        <li>${esc(t(shell.labTip, lang))}: ${esc(t(labs[labId].need, lang))}</li>
+      </ul>
+    </aside>`;
+}
+
+function observationsTable(lang: Lang, lesson: LessonState): string {
+  const rows = lesson.trials.length
+    ? lesson.trials
+        .map(
+          (row, i) =>
+            `<tr><td>${i + 1}</td><td>${esc(row.settings)}</td><td>${esc(row.result)}</td></tr>`,
+        )
+        .join("")
+    : `<tr><td colspan="3">${esc(t(shell.needTrial, lang))}</td></tr>`;
+  return `
+    <div class="record-table-wrap notebook observations">
+      <p class="exp-label">${esc(t(shell.observations, lang))} · ${esc(fill(t(shell.trialsCount, lang), { n: lesson.trials.length }))}</p>
+      <table class="record-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>${esc(t(shell.obsSettings, lang))}</th>
+            <th>${esc(t(shell.obsResult, lang))}</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
 }
 
 export function renderHeader(lang: Lang, lesson: LessonState | null, subject: SubjectId | null): string {
@@ -411,9 +464,36 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
   }
 }
 
+function discoverPanel(labId: LabId, lang: Lang): string {
+  const copy = labs[labId];
+  return `
+    ${missionBanner(labId, lang)}
+    <p class="kicker">${esc(t(shell.steps.discover, lang))}</p>
+    <p class="help">${esc(helpFor("discover", lang))}</p>
+    ${labMoment(labId, lang, t(copy.job, lang), t(copy.hook, lang), t(copy.predictNow, lang))}
+    <p class="lead">${esc(t(copy.hook, lang))}</p>
+    <p class="now">${esc(t(shell.discoverTitle, lang))}: ${esc(t(copy.predictBody, lang))}</p>
+    <button type="button" class="primary" data-action="mission-next">${esc(t(shell.nextMission, lang))}</button>
+  `;
+}
+
+function preparePanel(labId: LabId, lang: Lang): string {
+  const copy = labs[labId];
+  return `
+    ${missionBanner(labId, lang)}
+    <p class="kicker">${esc(t(shell.steps.prepare, lang))}</p>
+    <p class="help">${esc(helpFor("prepare", lang))}</p>
+    ${imageGuide(labId, lang)}
+    ${labMoment(labId, lang, t(shell.prepareTitle, lang), t(copy.testBody, lang), t(copy.need, lang))}
+    <p class="lead">${esc(t(shell.prepareBody, lang))}</p>
+    <button type="button" class="primary" data-action="mission-next">${esc(t(shell.nextMission, lang))}</button>
+  `;
+}
+
 function predictPanel(labId: LabId, lang: Lang, pending: string | null): string {
   const copy = labs[labId];
   return `
+    ${missionBanner(labId, lang)}
     <p class="kicker">${esc(t(copy.predictKicker, lang))}</p>
     <p class="help">${esc(helpFor("predict", lang))}</p>
     ${labMoment(labId, lang, t(copy.job, lang), t(copy.hook, lang), t(copy.predictNow, lang))}
@@ -441,9 +521,11 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
   const copy = labs[labId];
   const look = live.explain || t(copy.need, lang);
   return `
+    ${missionBanner(labId, lang)}
     ${webglFailed ? `<p class="webgl-note">${esc(t(shell.webgl, lang))}</p>` : ""}
-    <p class="kicker">${esc(t(copy.testKicker, lang))}</p>
+    <p class="kicker">${esc(t(shell.steps.test, lang))} · ${esc(t(copy.testKicker, lang))}</p>
     <p class="help">${esc(helpFor("test", lang))}</p>
+    ${imageGuide(labId, lang)}
     ${labMoment(labId, lang, t(copy.testBody, lang), look, t(copy.job, lang))}
     <div class="experiment-board">
       <section class="exp-question">
@@ -469,7 +551,38 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
     ${metersHtml(live)}
     <p class="hint" id="need-swing"${live.proofReady ? " hidden" : ""}>${esc(t(shell.proofWait, lang))}</p>
     <p class="ready-note" id="ready-note"${live.proofReady ? "" : " hidden"}>${esc(t(shell.proofGo, lang))}</p>
-    <button type="button" class="primary" data-action="prove"${live.proofReady ? "" : " disabled"}>${esc(t(shell.showProof, lang))}</button>
+    <button type="button" class="primary" data-action="to-observe"${live.proofReady ? "" : " disabled"}>${esc(t(shell.nextMission, lang))} · ${esc(t(shell.steps.observe, lang))}</button>
+  `;
+}
+
+function observePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, live: LiveView): string {
+  const copy = labs[labId];
+  const look = live.explain || t(copy.need, lang);
+  const ready = lesson.trials.length >= 1;
+  return `
+    ${missionBanner(labId, lang)}
+    <p class="kicker">${esc(t(shell.steps.observe, lang))}</p>
+    <p class="help">${esc(helpFor("observe", lang))}</p>
+    ${imageGuide(labId, lang)}
+    ${labMoment(labId, lang, t(shell.observeTitle, lang), look, t(copy.need, lang))}
+    <p class="status" id="status">${esc(live.status)}</p>
+    <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
+    <div class="explain-card" id="live-explain-wrap">
+      <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
+      <p class="explain" id="explain">${esc(look)}</p>
+    </div>
+    <section class="exp-controls">
+      <p class="exp-label">${esc(t(shell.doButtons, lang))}</p>
+      ${testControls(labId, sim, lang)}
+      <div class="actions">
+        <button type="button" class="primary" data-action="record-trial">${esc(t(shell.recordTrial, lang))}</button>
+        <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
+      </div>
+    </section>
+    ${observationsTable(lang, lesson)}
+    ${recordTable(lang, live, look)}
+    <p class="hint"${ready ? " hidden" : ""}>${esc(t(shell.needTrial, lang))}</p>
+    <button type="button" class="primary" data-action="prove"${ready ? "" : " disabled"}>${esc(t(shell.showProof, lang))}</button>
   `;
 }
 
@@ -478,9 +591,11 @@ function provePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, 
   const choice = lesson.prediction ? t(copy.choices[lesson.prediction], lang) : "";
   const ok = lesson.prediction === CORRECT[labId];
   return `
-    <p class="kicker">${esc(t(copy.proveKicker, lang))}</p>
+    ${missionBanner(labId, lang)}
+    <p class="kicker">${esc(t(shell.steps.prove, lang))} · ${esc(t(copy.proveKicker, lang))}</p>
     <p class="help">${esc(helpFor("prove", lang))}</p>
     ${labMoment(labId, lang, t(copy.proveKicker, lang), live.explain || t(copy.doneBody, lang), t(copy.formula, lang))}
+    ${observationsTable(lang, lesson)}
     <p class="lead">${esc(t(copy.proveBody, lang))}</p>
     ${
       lesson.prediction
@@ -548,11 +663,13 @@ function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
     })
     .join("");
   return `
+    ${missionBanner(labId, lang)}
     <div class="done-celebrate" aria-hidden="true">
       <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
-    <p class="kicker">${esc(t(shell.doneTitle, lang))}</p>
+    <p class="kicker">${esc(t(shell.steps.done, lang))} · ${esc(t(shell.doneTitle, lang))}</p>
     <p class="help">${esc(helpFor("done", lang))}</p>
+    ${observationsTable(lang, lesson)}
     <article class="certificate" aria-label="${esc(t(shell.certificateTitle, lang))}">
       <p class="certificate-kicker">${esc(t(shell.certificateTitle, lang))}</p>
       <h2 class="certificate-title">${esc(t(copy.title, lang))}</h2>
@@ -578,8 +695,11 @@ export function renderPanel(
   pending: string | null,
   webglFailed: boolean,
 ): string {
+  if (lesson.phase === "discover") return discoverPanel(lesson.labId, lang);
   if (lesson.phase === "predict") return predictPanel(lesson.labId, lang, pending);
+  if (lesson.phase === "prepare") return preparePanel(lesson.labId, lang);
   if (lesson.phase === "test") return testPanel(lesson.labId, lang, sim, live, webglFailed);
+  if (lesson.phase === "observe") return observePanel(lesson.labId, lang, lesson, sim, live);
   if (lesson.phase === "prove") return provePanel(lesson.labId, lang, lesson, sim, live);
   if (lesson.phase === "quiz") return quizPanel(lesson.labId, lang, lesson);
   return donePanel(lesson.labId, lang, lesson);

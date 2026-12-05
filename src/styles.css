@@ -1377,6 +1377,70 @@ input[type="range"]::-moz-range-thumb {
   border-color: #ff7a2855;
 }
 
+.mission-banner {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #103c46, #0b7f74);
+  color: #f4fffc;
+  box-shadow: 0 10px 24px #0b7f7430;
+}
+
+.mission-kicker,
+.mission-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.mission-title {
+  margin: 6px 0 4px;
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  letter-spacing: -0.02em;
+}
+
+.mission-lead {
+  margin: 0;
+  opacity: 0.92;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.image-guide {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid #14b8a666;
+  background: #eefbf8;
+}
+
+.image-guide ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.image-guide li {
+  margin: 4px 0;
+  font-weight: 600;
+  color: #164a45;
+}
+
+.steps {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  max-width: min(100%, 720px);
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.steps li {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .home-hero .home-hero-lead {
   font-size: clamp(1.35rem, 3.2vw, 1.85rem);
   letter-spacing: -0.03em;

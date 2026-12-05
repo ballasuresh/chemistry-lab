@@ -1,6 +1,15 @@
 import { labs } from "./i18n";
+import {
+  biologyApply,
+  biologyLiveView,
+  biologyProof,
+  biologyTodos,
+  createBiologySim,
+  type BiologySim,
+} from "./biology-sims";
 import type { ExtraLabId, LiveView, Meter, Stat } from "./types";
 import type { Lang } from "./types";
+import { isBiologyLab } from "./types";
 import { t } from "./util";
 
 export interface PercentSim {
@@ -78,6 +87,7 @@ export interface SpeedSim {
 }
 
 export type ExtraSim =
+  | BiologySim
   | PercentSim
   | InterestSim
   | ProportionSim
@@ -94,6 +104,7 @@ export type ExtraSim =
 const FRICTION = { ice: 0.08, wood: 0.42, sand: 0.86 };
 
 export function createExtraSim(lab: ExtraLabId): ExtraSim {
+  if (isBiologyLab(lab)) return createBiologySim(lab);
   switch (lab) {
     case "percent":
       return { cp: 80, sp: 80, sawProfit: false, sawLoss: false };
@@ -169,6 +180,7 @@ function num(value: number): number {
 }
 
 export function extraApply(lab: ExtraLabId, sim: ExtraSim, action: string, value?: number | string): ExtraSim {
+  if (isBiologyLab(lab)) return biologyApply(lab, sim as BiologySim, action, value);
   if (action === "reset") return createExtraSim(lab);
   switch (lab) {
     case "percent": {
@@ -280,6 +292,7 @@ export function extraApply(lab: ExtraLabId, sim: ExtraSim, action: string, value
 }
 
 export function extraProof(lab: ExtraLabId, sim: ExtraSim): boolean {
+  if (isBiologyLab(lab)) return biologyProof(lab, sim as BiologySim);
   switch (lab) {
     case "percent": {
       const s = sim as PercentSim;
@@ -333,6 +346,7 @@ export function extraProof(lab: ExtraLabId, sim: ExtraSim): boolean {
 }
 
 export function extraTodos(lab: ExtraLabId, sim: ExtraSim): { id: keyof typeof import("./i18n").shell.todos; done: boolean }[] {
+  if (isBiologyLab(lab)) return biologyTodos(lab, sim as BiologySim);
   switch (lab) {
     case "percent": {
       const s = sim as PercentSim;
@@ -430,6 +444,7 @@ function money(n: number): string {
 }
 
 export function extraLiveView(lab: ExtraLabId, sim: ExtraSim, lang: Lang): LiveView {
+  if (isBiologyLab(lab)) return biologyLiveView(lab, sim as BiologySim, lang);
   const copy = labs[lab];
   const c = copy.controls;
   let status = t(copy.job, lang);

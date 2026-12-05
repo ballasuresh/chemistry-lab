@@ -10,6 +10,7 @@
   --line: #0f6f6a55;
   --panel: #ffffffd9;
   --chemistry: #0f8f88;
+  --biology: #2f8f45;
   --maths: #2f5bd8;
   --physics: #e06a1c;
   --ok: #1f8a4c;
@@ -820,7 +821,7 @@ input[type="range"]::-moz-range-thumb {
 
 .subject-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -850,6 +851,11 @@ input[type="range"]::-moz-range-thumb {
 .subject-card.chemistry {
   border-top: 6px solid var(--chemistry);
   background: linear-gradient(180deg, #ffffffee, #eafaf7f5);
+}
+
+.subject-card.biology {
+  border-top: 6px solid var(--biology);
+  background: linear-gradient(180deg, #ffffffee, #eef8eef5);
 }
 
 .subject-card h2 {

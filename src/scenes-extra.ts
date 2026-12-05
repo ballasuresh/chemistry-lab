@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { AnySim } from "./sims";
+import { BIOLOGY_FRAMING, biologyScene, drawBiology2d } from "./biology-scenes";
 import {
   boxArea,
   boxVolume,
@@ -23,6 +24,7 @@ import {
   type SpeedSim,
 } from "./sims-extra";
 import type { ExtraLabId } from "./types";
+import { isBiologyLab } from "./types";
 
 const TEAL = 0x0f6f6a;
 
@@ -32,6 +34,7 @@ export interface ExtraScene {
 }
 
 export const EXTRA_FRAMING: Record<ExtraLabId, { radius: number; phi: number; theta: number; lookY: number }> = {
+  ...BIOLOGY_FRAMING,
   percent: { radius: 3.4, phi: 1.08, theta: 0.46, lookY: 0.46 },
   interest: { radius: 3.4, phi: 1.08, theta: 0.42, lookY: 0.5 },
   proportion: { radius: 3.6, phi: 1.1, theta: 0.4, lookY: 0.48 },
@@ -410,7 +413,7 @@ function speedScene(): ExtraScene {
   };
 }
 
-const BUILD: Record<ExtraLabId, () => ExtraScene> = {
+const BUILD: Record<Exclude<ExtraLabId, import("./types").BiologyLabId>, () => ExtraScene> = {
   percent: percentScene,
   interest: interestScene,
   proportion: proportionScene,
@@ -426,10 +429,15 @@ const BUILD: Record<ExtraLabId, () => ExtraScene> = {
 };
 
 export function extraScene(lab: ExtraLabId): ExtraScene {
-  return BUILD[lab]();
+  if (isBiologyLab(lab)) return biologyScene(lab);
+  return BUILD[lab as Exclude<ExtraLabId, import("./types").BiologyLabId>]();
 }
 
 export function drawExtra2d(ctx: CanvasRenderingContext2D, w: number, h: number, lab: ExtraLabId, sim: AnySim): void {
+  if (isBiologyLab(lab)) {
+    drawBiology2d(ctx, w, h, lab, sim);
+    return;
+  }
   ctx.clearRect(0, 0, w, h);
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#ffffff");

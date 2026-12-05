@@ -1,17 +1,20 @@
 export type Lang = "en" | "te" | "hi";
 export type Phase = "predict" | "test" | "prove" | "quiz" | "done";
 
-export const SUBJECT_IDS = ["chemistry", "maths", "physics"] as const;
+export const SUBJECT_IDS = ["chemistry", "biology", "maths", "physics"] as const;
 export type SubjectId = (typeof SUBJECT_IDS)[number];
 
 export const CHEMISTRY_LABS = ["fibres", "rusting", "displacement", "fuels", "combustion", "electrolyte"] as const;
+export const BIOLOGY_LABS = ["cell", "microbes", "crops", "reproduce", "conserve", "pollution"] as const;
 export const MATHS_LABS = ["percent", "interest", "proportion", "mensuration", "graph", "exponents"] as const;
 export const PHYSICS_LABS = ["pressure", "friction", "sound", "light", "charge", "speed"] as const;
 
-export const LAB_IDS = [...CHEMISTRY_LABS, ...MATHS_LABS, ...PHYSICS_LABS] as const;
+export const LAB_IDS = [...CHEMISTRY_LABS, ...BIOLOGY_LABS, ...MATHS_LABS, ...PHYSICS_LABS] as const;
 
 export type LabId = (typeof LAB_IDS)[number];
-export type ExtraLabId = (typeof MATHS_LABS)[number] | (typeof PHYSICS_LABS)[number];
+export type BiologyLabId = (typeof BIOLOGY_LABS)[number];
+export type MathPhysicsLabId = (typeof MATHS_LABS)[number] | (typeof PHYSICS_LABS)[number];
+export type ExtraLabId = BiologyLabId | MathPhysicsLabId;
 
 const SUBJECT_OF: Record<LabId, SubjectId> = {
   fibres: "chemistry",
@@ -20,6 +23,12 @@ const SUBJECT_OF: Record<LabId, SubjectId> = {
   fuels: "chemistry",
   combustion: "chemistry",
   electrolyte: "chemistry",
+  cell: "biology",
+  microbes: "biology",
+  crops: "biology",
+  reproduce: "biology",
+  conserve: "biology",
+  pollution: "biology",
   percent: "maths",
   interest: "maths",
   proportion: "maths",
@@ -44,6 +53,10 @@ export function labsFor(subject: SubjectId): LabId[] {
 
 export function isExtraLab(id: LabId): id is ExtraLabId {
   return subjectOf(id) !== "chemistry";
+}
+
+export function isBiologyLab(id: LabId): id is BiologyLabId {
+  return subjectOf(id) === "biology";
 }
 
 export interface LessonState {

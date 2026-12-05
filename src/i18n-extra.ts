@@ -1,5 +1,5 @@
 import { L } from "./util";
-import type { ExtraLabId, LabCopy, QuestionCopy, Text } from "./types";
+import type { LabCopy, MathPhysicsLabId, QuestionCopy, Text } from "./types";
 
 type Trio = [string, string, string];
 
@@ -15,7 +15,7 @@ function choice(id: string, text: Trio, bag: Record<string, Text>): void {
   bag[id] = L(text[0], text[1], text[2]);
 }
 
-export const EXTRA_LABS: Record<ExtraLabId, LabCopy> = {
+export const EXTRA_LABS: Record<MathPhysicsLabId, LabCopy> = {
   percent: {
     title: L("Profit and loss", "లాభం మరియు నష్టం", "लाभ और हानि"),
     chapter: L("Comparing quantities", "రాశుల పోలిక", "राशियों की तुलना"),
@@ -914,7 +914,7 @@ export const EXTRA_LABS: Record<ExtraLabId, LabCopy> = {
   },
 };
 
-const CHOICE_TEXT: Record<ExtraLabId, Array<[string, Trio]>> = {
+const CHOICE_TEXT: Record<MathPhysicsLabId, Array<[string, Trio]>> = {
   percent: [
     ["profit25", ["Profit of 25%", "25% లాభం", "25% लाभ"]],
     ["loss25", ["Loss of 25%", "25% నష్టం", "25% हानि"]],
@@ -989,11 +989,11 @@ const CHOICE_TEXT: Record<ExtraLabId, Array<[string, Trio]>> = {
   ],
 };
 
-for (const id of Object.keys(CHOICE_TEXT) as ExtraLabId[]) {
+for (const id of Object.keys(CHOICE_TEXT) as MathPhysicsLabId[]) {
   for (const [key, text] of CHOICE_TEXT[id]) choice(key, text, EXTRA_LABS[id].choices);
 }
 
-export const EXTRA_CHOICES: Record<ExtraLabId, string[]> = {
+export const EXTRA_CHOICES: Record<MathPhysicsLabId, string[]> = {
   percent: ["profit25", "loss25", "profit20", "same"],
   interest: ["i200", "i100", "i1200", "i20"],
   proportion: ["days2", "days8", "days4", "days12"],
@@ -1008,7 +1008,7 @@ export const EXTRA_CHOICES: Record<ExtraLabId, string[]> = {
   speed: ["s5", "s20", "s100", "s2"],
 };
 
-export const EXTRA_CORRECT: Record<ExtraLabId, string> = {
+export const EXTRA_CORRECT: Record<MathPhysicsLabId, string> = {
   percent: "profit25",
   interest: "i200",
   proportion: "days2",
@@ -1023,7 +1023,7 @@ export const EXTRA_CORRECT: Record<ExtraLabId, string> = {
   speed: "s5",
 };
 
-export const EXTRA_QUIZ: Record<ExtraLabId, number[]> = {
+export const EXTRA_QUIZ: Record<MathPhysicsLabId, number[]> = {
   percent: [0, 0, 0, 0],
   interest: [1, 2, 1, 2],
   proportion: [0, 1, 1, 0],
@@ -1038,7 +1038,7 @@ export const EXTRA_QUIZ: Record<ExtraLabId, number[]> = {
   speed: [2, 0, 1, 1],
 };
 
-export const EXTRA_POSTERS: Record<ExtraLabId, string> = {
+export const EXTRA_POSTERS: Record<MathPhysicsLabId, string> = {
   percent: "/images/poster-percent.svg",
   interest: "/images/poster-interest.svg",
   proportion: "/images/poster-proportion.svg",

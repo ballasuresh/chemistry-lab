@@ -1,4 +1,6 @@
 import { labs } from "./i18n";
+import { biologyTestControls } from "./biology-ui";
+import type { BiologySim } from "./biology-sims";
 import type {
   ChargeSim,
   ExponentSim,
@@ -15,6 +17,7 @@ import type {
 } from "./sims-extra";
 import type { ExtraSim } from "./sims-extra";
 import type { ExtraLabId, Lang } from "./types";
+import { isBiologyLab } from "./types";
 import { esc, t } from "./util";
 
 function slider(action: string, label: string, value: number, min: number, max: number, step: number): string {
@@ -36,6 +39,7 @@ function chips(action: string, items: { id: string; label: string; on: boolean }
 }
 
 export function extraTestControls(labId: ExtraLabId, sim: ExtraSim, lang: Lang): string {
+  if (isBiologyLab(labId)) return biologyTestControls(labId, sim as BiologySim, lang);
   const c = labs[labId].controls;
   switch (labId) {
     case "percent": {

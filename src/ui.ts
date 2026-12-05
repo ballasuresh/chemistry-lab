@@ -5,6 +5,7 @@ import { isExtraLab, labsFor } from "./types";
 import { esc, fill, t } from "./util";
 import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, LiquidId, MetalId, RustingSim, SolutionId } from "./sims";
 import { conducts } from "./sims";
+import { BIOLOGY_POSTERS } from "./biology-i18n";
 import { EXTRA_POSTERS } from "./i18n-extra";
 import { extraTodos, type ExtraSim } from "./sims-extra";
 import { extraTestControls } from "./ui-extra";
@@ -18,6 +19,7 @@ const POSTERS: Record<LabId, string> = {
   fuels: "/images/poster-fuels.jpg",
   combustion: "/images/poster-flame.jpg",
   electrolyte: "/images/poster-electro.jpg",
+  ...BIOLOGY_POSTERS,
   ...EXTRA_POSTERS,
 };
 
@@ -143,7 +145,7 @@ function badge(progress: ProgressMap, id: LabId, lang: Lang): string {
 }
 
 export function renderHome(lang: Lang, progress: ProgressMap): string {
-  const cards = (["chemistry", "maths", "physics"] as const)
+  const cards = (["chemistry", "biology", "maths", "physics"] as const)
     .map((id) => {
       const ids = labsFor(id);
       const done = ids.filter((lab) => progress[lab]?.completed).length;

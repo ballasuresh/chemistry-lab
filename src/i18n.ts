@@ -1,5 +1,6 @@
 import { L } from "./util";
 import type { LabCopy, LabId } from "./types";
+import { BIOLOGY_CHOICES, BIOLOGY_CORRECT, BIOLOGY_LABS_COPY, BIOLOGY_QUIZ } from "./biology-i18n";
 import { EXTRA_CHOICES, EXTRA_CORRECT, EXTRA_LABS, EXTRA_QUIZ } from "./i18n-extra";
 
 export type { LabCopy };
@@ -24,6 +25,7 @@ export const shell = {
   allSubjects: L("All subjects", "అన్ని సబ్జెక్టులు", "सभी विषय"),
   subjectName: {
     chemistry: L("Chemistry", "రసాయన శాస్త్రం", "रसायन"),
+    biology: L("Biology", "జీవశాస్త్రం", "जीवविज्ञान"),
     maths: L("Mathematics", "గణితం", "गणित"),
     physics: L("Physics", "భౌతిక శాస్త్రం", "भौतिकी"),
   },
@@ -32,6 +34,11 @@ export const shell = {
       "Fibres, rust, metals, fuels, flame, and electric current.",
       "తంతువులు, తుప్పు, లోహాలు, ఇంధనాలు, మంట, విద్యుత్.",
       "रेशे, जंग, धातु, ईंधन, ज्वाला और विद्युत धारा।",
+    ),
+    biology: L(
+      "Cells, microbes, crops, life cycles, forests, and pollution.",
+      "కణాలు, సూక్ష్మజీవులు, పంటలు, జీవిత చక్రాలు, అడవులు, కాలుష్యం.",
+      "कोशिका, सूक्ष्मजीव, फसल, जीवन चक्र, वन और प्रदूषण।",
     ),
     maths: L(
       "Profit, interest, proportion, shapes, graphs, and powers.",
@@ -98,6 +105,18 @@ export const shell = {
     attract: L("Make the charges opposite", "ఆవేశాలు వ్యతిరేకంగా పెట్టండి", "आवेश विपरीत करें"),
     fast: L("Make the speed at least 10 m/s", "వేగం కనీసం 10 m/s చేయండి", "चाल कम से कम 10 m/s करें"),
     slow: L("Make the speed 2 m/s or less", "వేగం 2 m/s లేదా తక్కువ చేయండి", "चाल 2 m/s या कम करें"),
+    plantCell: L("Open the plant cell", "మొక్క కణం తెరవండి", "पादप कोशिका खोलें"),
+    animalCell: L("Open the animal cell", "జంతు కణం తెరవండి", "जंतु कोशिका खोलें"),
+    friendMicro: L("Try a useful microbe", "ఉపయోగకరమైన సూక్ష్మజీవి చూడండి", "उपयोगी सूक्ष्मजीव आज़माएँ"),
+    foeMicro: L("Try a harmful microbe", "హానికరమైన సూక్ష్మజీవి చూడండి", "हानिकारक सूक्ष्मजीव आज़माएँ"),
+    cropEarly: L("Visit an early crop step", "మొదటి పంట దశ చూడండి", "शुरुआती फसल चरण देखें"),
+    cropHarvest: L("Reach harvest or store", "కోత లేదా నిల్వకు వెళ్లండి", "कटाई या भंडारण तक पहुँचें"),
+    frogEgg: L("Show the egg stage", "గుడ్డు దశ చూపించండి", "अंडा चरण दिखाएँ"),
+    frogAdult: L("Show the adult frog", "పెద్ద కప్ప చూపించండి", "वयस्क मेंढक दिखाएँ"),
+    forestWeak: L("Make a weak forest", "బలహీన అడవి చేయండి", "कमजोर जंगल बनाएँ"),
+    forestStrong: L("Make a strong protected forest", "బలమైన రక్షిత అడవి చేయండి", "मजबूत सुरक्षित जंगल बनाएँ"),
+    polluteHigh: L("Make pollution high", "కాలుష్యం ఎక్కువ చేయండి", "प्रदूषण अधिक करें"),
+    polluteClean: L("Make air and water cleaner", "గాలి, నీరు శుభ్రం చేయండి", "हवा और पानी साफ करें"),
   },
   back: L("All labs", "అన్ని ప్రయోగాలు", "सभी प्रयोग"),
   open: L("Start this lab", "ఈ ప్రయోగం మొదలు", "यह प्रयोग शुरू करें"),
@@ -981,7 +1000,7 @@ const chemistryLabs = {
   },
 };
 
-export const labs: Record<LabId, LabCopy> = { ...chemistryLabs, ...EXTRA_LABS };
+export const labs: Record<LabId, LabCopy> = { ...chemistryLabs, ...BIOLOGY_LABS_COPY, ...EXTRA_LABS };
 
 export const CHOICE_IDS: Record<LabId, string[]> = {
   fibres: ["cotton", "wool", "nylon", "plastic"],
@@ -990,6 +1009,7 @@ export const CHOICE_IDS: Record<LabId, string[]> = {
   fuels: ["forever", "crops", "runout", "factory"],
   combustion: ["inner", "middle", "outer", "wax"],
   electrolyte: ["distilled", "sugar", "salt", "oil"],
+  ...BIOLOGY_CHOICES,
   ...EXTRA_CHOICES,
 };
 
@@ -1000,6 +1020,7 @@ export const CORRECT: Record<LabId, string> = {
   fuels: "runout",
   combustion: "outer",
   electrolyte: "salt",
+  ...BIOLOGY_CORRECT,
   ...EXTRA_CORRECT,
 };
 
@@ -1010,5 +1031,6 @@ export const QUIZ_ANSWERS: Record<LabId, number[]> = {
   fuels: [1, 0, 0, 0],
   combustion: [2, 0, 0, 1],
   electrolyte: [0, 0, 0, 0],
+  ...BIOLOGY_QUIZ,
   ...EXTRA_QUIZ,
 };

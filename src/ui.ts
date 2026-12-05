@@ -274,6 +274,22 @@ function chip(id: string, label: string, selected: boolean, action: string, extr
   return `<button type="button" class="${klass}" data-action="${action}" data-value="${id}">${esc(label)}</button>`;
 }
 
+function labMoment(labId: LabId, lang: Lang, doNow: string, lookFor: string, think: string): string {
+  const title = t(labs[labId].title, lang);
+  return `
+    <figure class="lab-moment">
+      <div class="lab-moment-frame">
+        <img src="${POSTERS[labId]}" alt="${esc(title)}" width="640" height="480" loading="lazy" />
+        <p class="lab-moment-tag">${esc(t(shell.momentTitle, lang))}</p>
+      </div>
+      <figcaption class="lab-moment-notes">
+        <p><span>${esc(t(shell.momentDo, lang))}</span> ${esc(doNow)}</p>
+        <p><span>${esc(t(shell.momentLook, lang))}</span> <span id="moment-look">${esc(lookFor)}</span></p>
+        <p><span>${esc(t(shell.momentThink, lang))}</span> ${esc(think)}</p>
+      </figcaption>
+    </figure>`;
+}
+
 function recordTable(lang: Lang, live: LiveView, note: string): string {
   const rows = live.stats.length
     ? live.stats
@@ -288,8 +304,8 @@ function recordTable(lang: Lang, live: LiveView, note: string): string {
         .join("")
     : `<tr><td colspan="3">${esc(live.status)}</td></tr>`;
   return `
-    <div class="record-table-wrap">
-      <p class="exp-label">${esc(t(shell.recordTitle, lang))}</p>
+    <div class="record-table-wrap notebook">
+      <p class="exp-label">${esc(t(shell.notebookTitle, lang))} · ${esc(t(shell.recordTitle, lang))}</p>
       <table class="record-table">
         <thead>
           <tr>
@@ -400,6 +416,7 @@ function predictPanel(labId: LabId, lang: Lang, pending: string | null): string 
   return `
     <p class="kicker">${esc(t(copy.predictKicker, lang))}</p>
     <p class="help">${esc(helpFor("predict", lang))}</p>
+    ${labMoment(labId, lang, t(copy.job, lang), t(copy.hook, lang), t(copy.predictNow, lang))}
     <p class="lead">${esc(t(copy.predictBody, lang))}</p>
     <div class="choices" role="radiogroup" aria-label="${esc(t(copy.predictGroup, lang))}">${choicesHtml(copy, lang, labId, pending)}</div>
     <p class="now">${esc(t(copy.predictNow, lang))}</p>
@@ -422,10 +439,12 @@ function todosHtml(labId: LabId, sim: AnySim, lang: Lang): string {
 
 function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglFailed: boolean): string {
   const copy = labs[labId];
+  const look = live.explain || t(copy.need, lang);
   return `
     ${webglFailed ? `<p class="webgl-note">${esc(t(shell.webgl, lang))}</p>` : ""}
     <p class="kicker">${esc(t(copy.testKicker, lang))}</p>
     <p class="help">${esc(helpFor("test", lang))}</p>
+    ${labMoment(labId, lang, t(copy.testBody, lang), look, t(copy.job, lang))}
     <div class="experiment-board">
       <section class="exp-question">
         <p class="exp-label">${esc(t(shell.questionBox, lang))}</p>
@@ -435,7 +454,7 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
         <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
         <div class="explain-card" id="live-explain-wrap">
           <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
-          <p class="explain" id="explain">${esc(live.explain || t(copy.need, lang))}</p>
+          <p class="explain" id="explain">${esc(look)}</p>
         </div>
       </section>
       <section class="exp-controls">
@@ -446,7 +465,7 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
         </div>
       </section>
     </div>
-    ${recordTable(lang, live, live.explain || t(copy.need, lang))}
+    ${recordTable(lang, live, look)}
     ${metersHtml(live)}
     <p class="hint" id="need-swing"${live.proofReady ? " hidden" : ""}>${esc(t(shell.proofWait, lang))}</p>
     <p class="ready-note" id="ready-note"${live.proofReady ? "" : " hidden"}>${esc(t(shell.proofGo, lang))}</p>
@@ -461,6 +480,7 @@ function provePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, 
   return `
     <p class="kicker">${esc(t(copy.proveKicker, lang))}</p>
     <p class="help">${esc(helpFor("prove", lang))}</p>
+    ${labMoment(labId, lang, t(copy.proveKicker, lang), live.explain || t(copy.doneBody, lang), t(copy.formula, lang))}
     <p class="lead">${esc(t(copy.proveBody, lang))}</p>
     ${
       lesson.prediction

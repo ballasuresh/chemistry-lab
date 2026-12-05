@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
-  <rect width="640" height="480" fill="#e8f4ff"/>
-  <path d="M120 240 q40-80 80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#2a7ca8" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect width="640" height="480" fill="#f7f3ea"/>
+  <text x="32" y="42" fill="#5a4630" font-family="Georgia, serif" font-size="22">Fig. Sound wave</text>
+  <path d="M60 240 C120 140, 180 340, 240 240 S360 340, 420 240 S540 140, 600 240" fill="none" stroke="#2a7ca8" stroke-width="5"/>
+  <path d="M240 140 v40" fill="none" stroke="#b54824" stroke-width="3"/>
+  <text x="250" y="130" fill="#5a4630" font-family="Georgia, serif" font-size="16">amplitude → loudness</text>
+  <path d="M300 300 h70" fill="none" stroke="#b54824" stroke-width="3"/>
+  <text x="300" y="330" fill="#5a4630" font-family="Georgia, serif" font-size="16">closer peaks → higher pitch</text>
+  <text x="60" y="420" fill="#5a4630" font-family="Georgia, serif" font-size="16">vibration needs a medium</text>
 </svg>

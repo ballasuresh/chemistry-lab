@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
-  <rect width="640" height="480" fill="#f8efe4"/>
-  <path d="M140 300 h360 v16 h-360 z M180 240 h80 v60 h-80 z M150 316 h20 v-20 M190 316 h20 v-28 M230 316 h16 v-16 M270 316 h24 v-30" fill="none" stroke="#8a5a2a" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect width="640" height="480" fill="#f7f3ea"/>
+  <text x="32" y="42" fill="#5a4630" font-family="Georgia, serif" font-size="22">Fig. Friction on surfaces</text>
+  <path d="M80 300 h200" fill="none" stroke="#2a7ca8" stroke-width="6" stroke-linecap="round"/>
+  <rect x="140" y="250" width="70" height="48" fill="none" stroke="#c45a1a" stroke-width="4"/>
+  <path d="M210 274 h50" fill="none" stroke="#c45a1a" stroke-width="3" marker-end="url(#a)"/>
+  <text x="80" y="340" fill="#5a4630" font-family="Georgia, serif" font-size="16">ice — slides far</text>
+  <path d="M360 300 h200" fill="none" stroke="#8b5a2b" stroke-width="6" stroke-dasharray="8 6" stroke-linecap="round"/>
+  <rect x="420" y="250" width="70" height="48" fill="none" stroke="#c45a1a" stroke-width="4"/>
+  <text x="360" y="340" fill="#5a4630" font-family="Georgia, serif" font-size="16">sandpaper — stops soon</text>
+  <path d="M120 390 h400" fill="none" stroke="#5a4630" stroke-width="2"/>
+  <text x="200" y="420" fill="#5a4630" font-family="Georgia, serif" font-size="16">roughness increases grip</text>
 </svg>

@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
-  <rect width="640" height="480" fill="#fff1ea"/>
-  <path d="M160 280 h320 v50 h-320 z M300 120 l30 140 h-60 z" fill="none" stroke="#c45a1a" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect width="640" height="480" fill="#f7f3ea"/>
+  <text x="32" y="42" fill="#5a4630" font-family="Georgia, serif" font-size="22">Fig. Force and pressure</text>
+  <path d="M120 360 h180 v40 H120 z" fill="none" stroke="#2f4a3e" stroke-width="4"/>
+  <path d="M210 200 v160" fill="none" stroke="#2f4a3e" stroke-width="4"/>
+  <path d="M170 200 h80" fill="none" stroke="#2f4a3e" stroke-width="4"/>
+  <circle cx="210" cy="180" r="18" fill="none" stroke="#b54824" stroke-width="4"/>
+  <text x="250" y="186" fill="#5a4630" font-family="Georgia, serif" font-size="18">force</text>
+  <path d="M360 360 h180 v40 H360 z" fill="none" stroke="#2f4a3e" stroke-width="4"/>
+  <path d="M450 120 l20 220 h-40 z" fill="none" stroke="#b54824" stroke-width="4" stroke-linejoin="round"/>
+  <text x="480" y="250" fill="#5a4630" font-family="Georgia, serif" font-size="18">small area</text>
+  <text x="120" y="430" fill="#5a4630" font-family="Georgia, serif" font-size="16">wide foot — lower pressure</text>
+  <text x="360" y="430" fill="#5a4630" font-family="Georgia, serif" font-size="16">sharp tip — higher pressure</text>
 </svg>

@@ -272,7 +272,7 @@ a:focus-visible {
 }
 
 .app.lab-mode .viewport::after {
-  content: "Scroll for Question & Buttons";
+  content: "Scroll for question, buttons & notebook";
   position: absolute;
   left: 50%;
   bottom: 14px;
@@ -281,7 +281,7 @@ a:focus-visible {
   pointer-events: none;
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--teal-dark);
   background: #ffffffef;
   border: 1px solid #14b8a666;
@@ -664,6 +664,82 @@ h1 {
   box-shadow: inset 0 0 0 2px #e24a2866 !important;
 }
 
+.lab-moment {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 10px 0 14px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1.5px solid #c9d7d4;
+  background:
+    linear-gradient(180deg, #fbfaf6 0%, #f3f1ea 100%);
+  box-shadow: inset 0 1px 0 #ffffffcc, 0 8px 20px #17333e12;
+}
+
+.lab-moment-frame {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #b7c4c0;
+  background: #fff;
+}
+
+.lab-moment-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(0.92);
+}
+
+.lab-moment-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffffef;
+  border: 1px solid #0b7f7455;
+  color: #0b5f58;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-moment-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  margin: 0;
+}
+
+.lab-moment-notes p {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffffd8;
+  border: 1px solid #d5ddd9;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #203344;
+}
+
+.lab-moment-notes span {
+  display: block;
+  margin-bottom: 2px;
+  color: #0b7f74;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .record-table-wrap {
   margin-top: 16px;
   border: 1.5px solid #14b8a666;
@@ -671,6 +747,45 @@ h1 {
   overflow: hidden;
   background: #ffffff;
   box-shadow: 0 10px 24px #0d948818;
+}
+
+.record-table-wrap.notebook {
+  border-color: #cbb89a;
+  background:
+    repeating-linear-gradient(
+      transparent,
+      transparent 27px,
+      #e7dcc8 28px
+    ),
+    linear-gradient(90deg, #f6e7c8 0 18px, #fffdf6 18px);
+  box-shadow: 0 10px 24px #5a463018;
+}
+
+.record-table-wrap.notebook .exp-label {
+  background: linear-gradient(90deg, #efe2c4, #fff8e8);
+  color: #6a4e22;
+  border-bottom: 1px solid #d8c49a;
+}
+
+.record-table-wrap.notebook .record-table th {
+  background: #f3e8cf;
+  color: #5c4520;
+}
+
+.record-table-wrap.notebook .record-table th,
+.record-table-wrap.notebook .record-table td {
+  border-top-color: #e2d3b4;
+  background: transparent;
+}
+
+.record-table-wrap.notebook .record-table tr:nth-child(even) td {
+  background: #f7efdc88;
+}
+
+@media (max-width: 760px) {
+  .lab-moment {
+    grid-template-columns: 1fr;
+  }
 }
 
 .record-table-wrap .exp-label {

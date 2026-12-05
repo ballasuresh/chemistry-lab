@@ -203,6 +203,7 @@ export function startApp(root: HTMLElement): void {
       if (seg) seg.style.width = `${Math.max(0, Math.min(100, meter.ratio * 100))}%`;
       setText(`val-${meter.id}`, `${Math.round(meter.ratio * 100)}%`);
     });
+    if (live.explain) setText("moment-look", live.explain);
     const proveBtn = panel.querySelector('[data-action="prove"]') as HTMLButtonElement | null;
     if (proveBtn) proveBtn.disabled = !live.proofReady;
     const need = panel.querySelector("#need-swing") as HTMLElement | null;

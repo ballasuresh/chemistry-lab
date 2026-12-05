@@ -46,9 +46,9 @@ export const shell = {
       "लाभ, ब्याज, समानुपात, आकृतियाँ, ग्राफ और घातांक।",
     ),
     physics: L(
-      "Force and pressure, friction, sound, light, charges, and the solar system.",
-      "బలం-పీడనం, ఘర్షణ, ధ్వని, కాంతి, ఆవేశాలు, సౌరకుటుంబం.",
-      "बल-दाब, घर्षण, ध्वनि, प्रकाश, आवेश और सौर मंडल।",
+      "Force and pressure, friction, sound, light, natural phenomena, stars and the solar system.",
+      "బలం-పీడనం, ఘర్షణ, ధ్వని, కాంతి, ప్రకృతి దృగ్విషయాలు, నక్షత్రాలు-సౌరకుటుంబం.",
+      "बल-दाब, घर्षण, ध्वनि, प्रकाश, प्राकृतिक परिघटनाएँ, तारे और सौर मंडल।",
     ),
   },
   howTitle: L("How every lab works", "ప్రతి ప్రయోగం ఇలా నడుస్తుంది", "हर प्रयोग ऐसे चलता है"),

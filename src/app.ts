@@ -122,6 +122,8 @@ export function startApp(root: HTMLElement): void {
 
   function paint(rebuildPanel: boolean): void {
     document.documentElement.lang = lang;
+    const shellEl = root.querySelector("#shell") as HTMLElement;
+    shellEl.classList.toggle("lab-mode", Boolean(lesson));
     const copy = lesson ? labs[lesson.labId] : null;
     document.title = copy ? `${tBrand()} — ${tTitle(copy)}` : `${tBrand()} — ${shell.classBand[lang]}`;
     header.innerHTML = renderHeader(lang, lesson, subject);

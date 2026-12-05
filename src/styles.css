@@ -120,12 +120,118 @@ a:focus-visible {
 .app {
   flex-direction: column;
   gap: 10px;
-  max-width: 1280px;
+  max-width: 1360px;
   width: 100%;
   height: 100dvh;
   margin: 0 auto;
   padding: 12px 14px 14px;
   display: flex;
+}
+
+/* Lab run: bigger experiment image, compact chrome under it */
+.app.lab-mode {
+  gap: 6px;
+  padding: 8px 12px 10px;
+  max-width: 1440px;
+}
+
+.app.lab-mode header {
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.app.lab-mode .series {
+  font-size: 0.68rem;
+}
+
+.app.lab-mode .brand {
+  font-size: 1.05rem;
+}
+
+.app.lab-mode .langs button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
+.app.lab-mode h1 {
+  margin: 4px 0 0;
+  font-size: 1.28rem;
+}
+
+.app.lab-mode .grade {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.app.lab-mode .back-link {
+  font-size: 0.84rem;
+}
+
+.app.lab-mode .steps li {
+  min-height: 30px;
+  padding: 4px 10px 4px 6px;
+  font-size: 0.84rem;
+}
+
+.app.lab-mode .steps .num {
+  width: 20px;
+  height: 20px;
+  font-size: 0.72rem;
+}
+
+.app.lab-mode .stage {
+  grid-template-rows: minmax(340px, 64%) minmax(160px, 1fr);
+  gap: 10px;
+}
+
+.app.lab-mode .panel {
+  padding: 10px 12px 12px;
+}
+
+.app.lab-mode .experiment-board {
+  margin-top: 6px;
+  gap: 10px;
+}
+
+.app.lab-mode .exp-question,
+.app.lab-mode .exp-controls {
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 16px;
+}
+
+.app.lab-mode .exp-label {
+  margin-bottom: 6px;
+}
+
+.app.lab-mode .record-table-wrap {
+  margin-top: 10px;
+  border-radius: 16px;
+}
+
+.app.lab-mode .record-table th,
+.app.lab-mode .record-table td {
+  padding: 8px 10px;
+}
+
+.app.lab-mode .help {
+  margin-top: 6px;
+  padding: 8px 10px;
+}
+
+.app.lab-mode .fibre-pick img {
+  width: 88px;
+  height: 88px;
+}
+
+.app.lab-mode .kicker {
+  font-size: 0.72rem;
+}
+
+.app.lab-mode .lead {
+  font-size: 1rem;
+  margin-top: 4px;
 }
 
 /* Soft teal scrollbar — phone + laptop */
@@ -302,7 +408,7 @@ h1 {
   flex: 1;
   /* Sketch layout: experiment on top, panel under (laptop + phone) */
   grid-template-columns: 1fr;
-  grid-template-rows: minmax(280px, 50%) minmax(220px, 1fr);
+  grid-template-rows: minmax(300px, 56%) minmax(180px, 1fr);
   gap: 12px;
   min-height: 0;
   display: grid;
@@ -1250,14 +1356,29 @@ input[type="range"]::-moz-range-thumb {
     padding: 8px 10px 10px;
   }
 
+  .app.lab-mode {
+    gap: 6px;
+    padding: 6px 8px 8px;
+  }
+
   .stage {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(210px, 40dvh) minmax(0, 1fr);
+    grid-template-rows: minmax(230px, 44dvh) minmax(0, 1fr);
     gap: 10px;
+  }
+
+  .app.lab-mode .stage {
+    grid-template-rows: minmax(250px, 48dvh) minmax(0, 1fr);
+    gap: 8px;
   }
 
   .experiment-board {
     grid-template-columns: 1fr;
+  }
+
+  .app.lab-mode .fibre-pick img {
+    width: 64px;
+    height: 64px;
   }
 
   .fibre-picks {
@@ -1316,13 +1437,23 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .stage {
-    grid-template-rows: minmax(220px, 46%) minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 50%) minmax(0, 1fr);
+  }
+
+  .app.lab-mode .stage {
+    grid-template-rows: minmax(240px, 58%) minmax(0, 1fr);
   }
 
   .steps li {
     min-height: 32px;
     font-size: 0.85rem;
     padding: 4px 10px 4px 6px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .app.lab-mode .stage {
+    grid-template-rows: minmax(380px, 68%) minmax(150px, 1fr);
   }
 }
 

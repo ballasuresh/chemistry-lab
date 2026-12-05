@@ -35,18 +35,18 @@ export interface ExtraScene {
 
 export const EXTRA_FRAMING: Record<ExtraLabId, { radius: number; phi: number; theta: number; lookY: number }> = {
   ...BIOLOGY_FRAMING,
-  percent: { radius: 3.4, phi: 1.08, theta: 0.46, lookY: 0.46 },
-  interest: { radius: 3.4, phi: 1.08, theta: 0.42, lookY: 0.5 },
-  proportion: { radius: 3.6, phi: 1.1, theta: 0.4, lookY: 0.48 },
-  mensuration: { radius: 3.5, phi: 1.05, theta: 0.55, lookY: 0.5 },
-  graph: { radius: 3.5, phi: 1.12, theta: 0.35, lookY: 0.55 },
-  exponents: { radius: 3.5, phi: 1.08, theta: 0.4, lookY: 0.48 },
-  pressure: { radius: 3.4, phi: 1.06, theta: 0.48, lookY: 0.42 },
-  friction: { radius: 3.6, phi: 1.12, theta: 0.2, lookY: 0.4 },
-  sound: { radius: 3.6, phi: 1.08, theta: 0.3, lookY: 0.5 },
-  light: { radius: 3.5, phi: 1.05, theta: 0.6, lookY: 0.5 },
-  charge: { radius: 3.4, phi: 1.08, theta: 0.2, lookY: 0.5 },
-  speed: { radius: 3.7, phi: 1.14, theta: 0.25, lookY: 0.42 },
+  percent: { radius: 2.95, phi: 1.05, theta: 0.42, lookY: 0.48 },
+  interest: { radius: 2.95, phi: 1.05, theta: 0.38, lookY: 0.52 },
+  proportion: { radius: 3.1, phi: 1.06, theta: 0.36, lookY: 0.5 },
+  mensuration: { radius: 3.0, phi: 1.02, theta: 0.5, lookY: 0.52 },
+  graph: { radius: 3.0, phi: 1.08, theta: 0.32, lookY: 0.56 },
+  exponents: { radius: 3.0, phi: 1.05, theta: 0.36, lookY: 0.5 },
+  pressure: { radius: 2.95, phi: 1.03, theta: 0.44, lookY: 0.44 },
+  friction: { radius: 3.1, phi: 1.08, theta: 0.18, lookY: 0.42 },
+  sound: { radius: 3.1, phi: 1.05, theta: 0.28, lookY: 0.52 },
+  light: { radius: 3.0, phi: 1.02, theta: 0.55, lookY: 0.52 },
+  charge: { radius: 2.95, phi: 1.05, theta: 0.18, lookY: 0.52 },
+  speed: { radius: 3.15, phi: 1.1, theta: 0.22, lookY: 0.44 },
 };
 
 function matte(color: number): THREE.MeshStandardMaterial {

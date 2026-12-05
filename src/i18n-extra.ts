@@ -616,7 +616,7 @@ export const EXTRA_LABS: Record<MathPhysicsLabId, LabCopy> = {
     },
   },
   sound: {
-    title: L("Loud and high", "బిగ్గర, ఎత్తు శ్రుతి", "तेज़ और ऊँचा"),
+    title: L("Sound", "ధ్వని", "ध्वनि"),
     chapter: L("Sound", "ధ్వని", "ध्वनि"),
     hook: L("Stretch the wave for loudness. Pack the wave for pitch.", "ధ్వని తీవ్రతకు తరంగం సాగదీయండి. శ్రుతికి తరంగాలు దగ్గర చేయండి.", "प्रबलता के लिए तरंग फैलाएँ। तारत्व के लिए तरंगें पास करें।"),
     job: L("Make a loud sound and a high pitch.", "బిగ్గర ధ్వని, ఎక్కువ శ్రుతి చేయండి.", "तेज़ ध्वनि और ऊँचा तारत्व बनाएँ।"),
@@ -838,78 +838,88 @@ export const EXTRA_LABS: Record<MathPhysicsLabId, LabCopy> = {
       wait: L("Tap the charge buttons to move the spheres.", "గోళాలు కదిలేందుకు ఆవేశ బటన్లు నొక్కండి.", "गोलों को हिलाने के लिए आवेश बटन दबाएँ।"),
     },
   },
-  speed: {
-    title: L("How fast", "ఎంత వేగం", "कितनी चाल"),
-    chapter: L("Force and pressure", "బలం మరియు పీడనం", "बल और दाब"),
-    hook: L("Cover more ground in less time and the marker races ahead.", "తక్కువ కాలంలో ఎక్కువ దూరం అయితే గుర్తు ముందుకు పరుగెడుతుంది.", "कम समय में अधिक दूरी हो तो निशान आगे दौड़ता है।"),
-    job: L("Make a fast speed and a slow speed.", "ఎక్కువ వేగం, తక్కువ వేగం చేయండి.", "अधिक चाल और कम चाल बनाएँ।"),
+  stars: {
+    title: L("Stars and the solar system", "నక్షత్రాలు, సౌరకుటుంబం", "तारे और सौर मंडल"),
+    chapter: L("Stars and the solar system", "నక్షత్రాలు మరియు సౌరకుటుంబం", "तारे और सौर मंडल"),
+    hook: L("Watch Moon phases, then compare the Sun, a planet, and a constellation.", "చంద్ర కళలు చూడండి. తర్వాత సూర్యుడు, గ్రహం, నక్షత్రమండలం పోల్చండి.", "चंद्र कलाएँ देखें। फिर सूर्य, ग्रह और तारामंडल की तुलना करें।"),
+    job: L("Study Moon phases and compare celestial objects.", "చంద్ర కళలు, ఆకాశ వస్తువులు పోల్చండి.", "चंद्र कलाएँ देखें और खगोलीय वस्तुओं की तुलना करें।"),
     predictKicker: L("Guess first", "ముందు ఊహ", "पहले अंदाज़"),
-    predictBody: L("An object covers 100 m in 20 s. Its speed is", "ఒక వస్తువు 20 సెకన్లలో 100 m వెళ్తుంది. వేగం", "कोई वस्तु 20 s में 100 m चलती है। चाल"),
-    predictNow: L("Speed = distance ÷ time.", "వేగం = దూరం ÷ కాలం.", "चाल = दूरी ÷ समय।"),
-    predictGroup: L("Which speed?", "ఏ వేగం?", "कौन-सी चाल?"),
+    predictBody: L("We see the Moon because it", "మనం చంద్రుణ్ణి చూసేది ఎందుకంటే అది", "हम चंद्रमा को इसलिए देखते हैं क्योंकि वह"),
+    predictNow: L("The Moon does not make its own light.", "చంద్రుడు తనంతట తాను కాంతి ఇవ్వడు.", "चंद्रमा अपनी रोशनी नहीं बनाता।"),
+    predictGroup: L("How do we see the Moon?", "చంద్రుణ్ణి ఎలా చూస్తాం?", "चंद्रमा कैसे दिखता है?"),
     choices: {},
     testKicker: L("Try it", "ప్రయత్నం", "करके देखो"),
-    testBody: L("Make the speed at least 10 m/s, then 2 m/s or less.", "వేగం కనీసం 10 m/s చేయండి, తర్వాత 2 m/s లేదా తక్కువ.", "चाल कम से कम 10 m/s करें, फिर 2 m/s या कम।"),
-    need: L("Show both a fast case and a slow case.", "వేగం, నెమ్మది రెండూ చూపించండి.", "तेज़ और धीमा दोनों दिखाएँ।"),
-    proveKicker: L("Distance over time", "దూరం ÷ కాలం", "दूरी ÷ समय"),
+    testBody: L("Slide Moon phases, then open the Sun, Jupiter, and the Great Bear.", "చంద్ర కళలు జరపండి. తర్వాత సూర్యుడు, బృహస్పతి, సప్తర్షి చూడండి.", "चंद्र कलाएँ घुमाएँ। फिर सूर्य, बृहस्पति और सप्तर्षि खोलें।"),
+    need: L("See Moon phases, then a star and a planet.", "చంద్ర కళలు, నక్షత్రం, గ్రహం చూడండి.", "चंद्र कलाएँ, एक तारा और एक ग्रह देखें।"),
+    proveKicker: L("Reflected light, not its own", "ప్రతిబింబ కాంతి, స్వయం కాదు", "परावर्तित प्रकाश, स्वयं का नहीं"),
     proveBody: L(
-      "Speed = distance / time. The SI unit is m/s. In the same time, a faster object covers more distance. If the time doubles and the distance stays the same, the speed halves.",
-      "వేగం = దూరం / కాలం. SI ప్రమాణం m/s. అదే కాలంలో వేగవంతమైన వస్తువు ఎక్కువ దూరం వెళ్తుంది. దూరం అలాగే ఉండి కాలం రెట్టింపు అయితే వేగం సగం.",
-      "चाल = दूरी / समय। SI इकाई m/s है। समान समय में तेज़ वस्तु अधिक दूरी तय करती है। दूरी वही रहे और समय दुगुना हो तो चाल आधी होती है।",
+      "The Moon reflects sunlight. Phases change as the lit face turns toward Earth. Stars make their own light and usually twinkle. Planets shine by reflected light and do not twinkle. Groups of stars form constellations like the Great Bear (Saptarishi).",
+      "చంద్రుడు సూర్యకాంతిని ప్రతిబింబిస్తాడు. భూమికి కనిపించే వెలుతురు మారితే కళలు మారతాయి. నక్షత్రాలు స్వయం కాంతి ఇస్తాయి, మిణుకుతాయి. గ్రహాలు ప్రతిబింబ కాంతితో కనిపిస్తాయి, మిణుకవు. నక్షత్ర సమూహాలు సప్తర్షి వంటి నక్షత్రమండలాలు.",
+      "चंद्रमा सूर्य का प्रकाश परावर्तित करता है। प्रकाशित भाग के मुड़ने से कलाएँ बदलती हैं। तारे स्वयं प्रकाश देते हैं और टिमटिमाते हैं। ग्रह परावर्तित प्रकाश से चमकते हैं, टिमटिमाते नहीं। तारों के समूह सप्तर्षि जैसे तारामंडल बनाते हैं।",
     ),
-    formula: L("Speed = distance / time", "వేగం = దూరం / కాలం", "चाल = दूरी / समय"),
+    formula: L("Moonlight = reflected sunlight", "చంద్రకాంతి = ప్రతిబింబ సూర్యకాంతి", "चंद्रप्रकाश = परावर्तित सूर्यप्रकाश"),
     doneBody: L(
-      "100 m in 20 s is 5 m/s. Average speed uses total distance and total time.",
-      "20 సెకన్లలో 100 m అంటే 5 m/s. సగటు వేగం మొత్తం దూరం, మొత్తం కాలం వాడుతుంది.",
-      "20 s में 100 m का अर्थ 5 m/s है। औसत चाल कुल दूरी और कुल समय लेती है।",
+      "Full moon shows the whole lit disc. New moon hides the lit face from us. The Sun is our nearest star. Jupiter is a planet in the solar system.",
+      "పూర్ణిమలో పూర్తి వెలుతురు డిస్క్. అమావాస్యలో వెలుతురు మనకు కనిపించదు. సూర్యుడు మన సమీప నక్షత్రం. బృహస్పతి సౌరకుటుంబంలోని గ్రహం.",
+      "पूर्णिमा में पूरा प्रकाशित भाग दिखता है। अमावस्या में प्रकाशित भाग हमसे छिप जाता है। सूर्य हमारा निकटतम तारा है। बृहस्पति सौर मंडल का ग्रह है।",
     ),
     questions: [
       q(
-        ["Speed equals", "వేగం సమానం", "चाल बराबर है"],
+        ["The Moon shines mainly because it", "చంద్రుడు ప్రకాశించేది ప్రధానంగా ఎందుకంటే", "चंद्रमा मुख्यतः इसलिए चमकता है क्योंकि वह"],
         [
-          ["distance × time", "దూరం × కాలం", "दूरी × समय"],
-          ["time / distance", "కాలం / దూరం", "समय / दूरी"],
-          ["distance / time", "దూరం / కాలం", "दूरी / समय"],
+          ["makes its own light", "తనంతట తాను కాంతి ఇస్తాడు", "अपना प्रकाश बनाता है"],
+          ["reflects sunlight", "సూర్యకాంతిని ప్రతిబింబిస్తాడు", "सूर्य का प्रकाश परावर्तित करता है"],
+          ["burns like a candle", "కొవ్వొత్తిలా మండుతాడు", "मोमबत्ती की तरह जलता है"],
         ],
-        ["Divide how far it went by how long it took.", "ఎంత దూరం వెళ్లిందో ఎంత సేపు పట్టిందో దానితో భాగించండి.", "जितनी दूर गई, उसे लगे समय से भाग दें।"],
+        ["Sunlight falling on the Moon is reflected toward Earth.", "చంద్రునిపై పడిన సూర్యకాంతి భూమి వైపు ప్రతిబింబిస్తుంది.", "चंद्रमा पर पड़ा सूर्यप्रकाश पृथ्वी की ओर परावर्तित होता है।"],
       ),
       q(
-        ["The SI unit of speed is", "వేగం SI ప్రమాణం", "चाल की SI इकाई"],
+        ["On a new moon day the Moon is", "అమావాస్యనాడు చంద్రుడు", "अमावस्या के दिन चंद्रमा"],
         [
-          ["m/s", "m/s", "m/s"],
-          ["metre", "మీటరు", "मीटर"],
-          ["second", "సెకను", "सेकंड"],
+          ["fully lit toward us", "మన వైపు పూర్తిగా వెలుగుతాడు", "हमारी ओर पूरा प्रकाशित होता है"],
+          ["not visible as a lit disc", "వెలుతురు డిస్క్‌గా కనిపించడు", "प्रकाशित चक्र के रूप में नहीं दिखता"],
+          ["larger than the Sun", "సూర్యుని కంటే పెద్దది", "सूर्य से बड़ा होता है"],
         ],
-        ["Metres divided by seconds gives metres per second.", "మీటర్లు ÷ సెకన్లు = మీటరు/సెకను.", "मीटर ÷ सेकंड = मीटर प्रति सेकंड।"],
+        ["The lit face is turned away from Earth.", "వెలుతురు ముఖం భూమి నుంచి తిరిగి ఉంటుంది.", "प्रकाशित भाग पृथ्वी से उलटा होता है।"],
       ),
       q(
-        ["In the same time, a faster object covers", "అదే కాలంలో వేగవంతమైన వస్తువు వెళ్లేది", "समान समय में तेज़ वस्तु तय करती है"],
+        ["Which usually does not twinkle?", "సాధారణంగా మిణుకనిది", "आमतौर पर नहीं टिमटिमाता"],
         [
-          ["less distance", "తక్కువ దూరం", "कम दूरी"],
-          ["more distance", "ఎక్కువ దూరం", "अधिक दूरी"],
-          ["no distance", "దూరం లేదు", "कोई दूरी नहीं"],
+          ["a distant star", "దూరపు నక్షత్రం", "दूर का तारा"],
+          ["a planet", "ఒక గ్రహం", "एक ग्रह"],
+          ["every constellation", "ప్రతి నక్షత్రమండలం", "हर तारामंडल"],
         ],
-        ["Higher speed means more distance each second.", "ఎక్కువ వేగం అంటే సెకనుకు ఎక్కువ దూరం.", "अधिक चाल का अर्थ है हर सेकंड अधिक दूरी।"],
+        ["Planets are closer discs of reflected light, so they look steadier.", "గ్రహాలు దగ్గర ప్రతిబింబ డిస్క్‌లు, కాబట్టి స్థిరంగా కనిపిస్తాయి.", "ग्रह निकट के परावर्तित चक्र हैं, इसलिए स्थिर दिखते हैं।"],
       ),
       q(
-        ["Same distance, double the time. The speed", "అదే దూరం, కాలం రెట్టింపు. వేగం", "समान दूरी, समय दुगुना। चाल"],
+        ["The Great Bear (Saptarishi) is", "సప్తర్షి (Great Bear)", "सप्तर्षि (Great Bear)"],
         [
-          ["doubles", "రెట్టింపు", "दुगुनी"],
-          ["halves", "సగం", "आधी"],
-          ["becomes zero", "సున్నా", "शून्य"],
+          ["one planet only", "ఒక్క గ్రహం మాత్రమే", "केवल एक ग्रह"],
+          ["a constellation", "ఒక నక్షత్రమండలం", "एक तारामंडल"],
+          ["the Sun’s surface", "సూర్యుని ఉపరితలం", "सूर्य की सतह"],
         ],
-        ["Speed is inverse to time when distance is fixed.", "దూరం స్థిరం అయితే వేగం కాలానికి విలోమం.", "दूरी स्थिर हो तो चाल समय के प्रतिलोम है।"],
+        ["A constellation is a recognisable group of stars.", "నక్షత్రమండలం అంటే గుర్తించదగిన నక్షత్ర సమూహం.", "तारामंडल तारों का पहचाना जाने वाला समूह है।"],
       ),
     ],
     controls: {
-      distance: L("Distance (m)", "దూరం (m)", "दूरी (m)"),
-      time: L("Time (s)", "కాలం (s)", "समय (s)"),
-      speed: L("Speed", "వేగం", "चाल"),
+      focus: L("Look at", "చూడండి", "देखें"),
+      moon: L("Moon", "చంద్రుడు", "चंद्रमा"),
+      sun: L("Sun", "సూర్యుడు", "सूर्य"),
+      ursa: L("Great Bear", "సప్తర్షి", "सप्तर्षि"),
+      jupiter: L("Jupiter", "బృహస్పతి", "बृहस्पति"),
+      phase: L("Moon phase", "చంద్ర కళ", "चंद्र कला"),
+      lit: L("Lit part", "వెలుతురు భాగం", "प्रकाशित भाग"),
+      lightKind: L("Light", "కాంతి", "प्रकाश"),
+      ownLight: L("own light", "స్వయం కాంతి", "स्वयं का प्रकाश"),
+      reflectLight: L("reflected light", "ప్రతిబింబ కాంతి", "परावर्तित प्रकाश"),
     },
     explains: {
-      fast: L("The marker sits far along the track. Distance is large for the time taken.", "గుర్తు ట్రాక్ చివర ఉంది. తీసుకున్న కాలానికి దూరం ఎక్కువ.", "निशान ट्रैक पर दूर है। लगे समय के लिए दूरी अधिक है।"),
-      slow: L("The marker stays near the start. The same sort of trip takes longer.", "గుర్తు మొదలు దగ్గరే ఉంది. ఇలాంటి ప్రయాణానికి ఎక్కువ కాలం పడుతుంది.", "निशान शुरुआत के पास है। ऐसी यात्रा में अधिक समय लगता है।"),
-      mid: L("Speed is the distance covered in each second.", "వేగం అంటే ప్రతి సెకనులో వెళ్లిన దూరం.", "चाल हर सेकंड में तय दूरी है।"),
+      newMoon: L("New moon: the lit face is away from us, so the Moon looks dark.", "అమావాస్య: వెలుతురు ముఖం మన నుంచి దూరం, చంద్రుడు చీకటి.", "अमावस्या: प्रकाशित भाग हमसे दूर है, चंद्रमा अँधेरा लगता है।"),
+      fullMoon: L("Full moon: the whole lit face faces Earth.", "పూర్ణిమ: పూర్తి వెలుతురు ముఖం భూమి వైపు.", "पूर्णिमा: पूरा प्रकाशित भाग पृथ्वी की ओर है।"),
+      phase: L("As the Moon moves, we see more or less of the sunlit side.", "చంద్రుడు కదిలితే సూర్యకాంతి వైపు ఎక్కువ లేదా తక్కువ కనిపిస్తుంది.", "चंद्रमा के घूमने से प्रकाशित भाग कम-अधिक दिखता है।"),
+      sun: L("The Sun is a star. It makes its own light and heat.", "సూర్యుడు ఒక నక్షత్రం. తనంతట తాను కాంతి, వేడి ఇస్తాడు.", "सूर्य एक तारा है। वह स्वयं प्रकाश और ऊष्मा देता है।"),
+      ursa: L("The Great Bear is a constellation — a pattern of stars.", "సప్తర్షి ఒక నక్షత్రమండలం — నక్షత్రాల ఆకారం.", "सप्तर्षि एक तारामंडल है — तारों का पैटर्न।"),
+      planet: L("Jupiter is a planet. It reflects sunlight and does not twinkle like a star.", "బృహస్పతి గ్రహం. సూర్యకాంతిని ప్రతిబింబిస్తుంది, నక్షత్రంలా మిణుకదు.", "बृहस्पति ग्रह है। सूर्यप्रकाश परावर्तित करता है, तारे की तरह नहीं टिमटिमाता।"),
     },
   },
 };
@@ -981,11 +991,11 @@ const CHOICE_TEXT: Record<MathPhysicsLabId, Array<[string, Trio]>> = {
     ["still", ["stay still forever", "ఎప్పటికీ కదలవు", "हमेशा स्थिर रहेंगे"]],
     ["melt", ["melt", "కరుగుతాయి", "पिघलेंगे"]],
   ],
-  speed: [
-    ["s5", ["5 m/s", "5 m/s", "5 m/s"]],
-    ["s20", ["20 m/s", "20 m/s", "20 m/s"]],
-    ["s100", ["100 m/s", "100 m/s", "100 m/s"]],
-    ["s2", ["2 m/s", "2 m/s", "2 m/s"]],
+  stars: [
+    ["reflect", ["reflects sunlight", "సూర్యకాంతిని ప్రతిబింబిస్తాడు", "सूर्य का प्रकाश परावर्तित करता है"]],
+    ["own", ["makes its own light", "తనంతట తాను కాంతి ఇస్తాడు", "अपना प्रकाश बनाता है"]],
+    ["burn", ["burns like coal", "బొగ్గులా మండుతాడు", "कोयले की तरह जलता है"]],
+    ["glowEarth", ["glows from Earth’s heat", "భూమి వేడి నుంచి మెరుస్తాడు", "पृथ्वी की गर्मी से चमकता है"]],
   ],
 };
 
@@ -1005,7 +1015,7 @@ export const EXTRA_CHOICES: Record<MathPhysicsLabId, string[]> = {
   sound: ["amp", "freq", "zero", "small"],
   light: ["a40", "a50", "a90", "a0"],
   charge: ["repel", "attract", "still", "melt"],
-  speed: ["s5", "s20", "s100", "s2"],
+  stars: ["reflect", "own", "burn", "glowEarth"],
 };
 
 export const EXTRA_CORRECT: Record<MathPhysicsLabId, string> = {
@@ -1020,7 +1030,7 @@ export const EXTRA_CORRECT: Record<MathPhysicsLabId, string> = {
   sound: "amp",
   light: "a40",
   charge: "repel",
-  speed: "s5",
+  stars: "reflect",
 };
 
 export const EXTRA_QUIZ: Record<MathPhysicsLabId, number[]> = {
@@ -1035,7 +1045,7 @@ export const EXTRA_QUIZ: Record<MathPhysicsLabId, number[]> = {
   sound: [2, 0, 2, 1],
   light: [1, 2, 1, 2],
   charge: [1, 0, 1, 2],
-  speed: [2, 0, 1, 1],
+  stars: [1, 1, 1, 1],
 };
 
 export const EXTRA_POSTERS: Record<MathPhysicsLabId, string> = {
@@ -1050,5 +1060,5 @@ export const EXTRA_POSTERS: Record<MathPhysicsLabId, string> = {
   sound: "/images/poster-sound.svg",
   light: "/images/poster-light.svg",
   charge: "/images/poster-charge.svg",
-  speed: "/images/poster-speed.svg",
+  stars: "/images/poster-stars.svg",
 };

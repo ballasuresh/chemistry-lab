@@ -965,7 +965,7 @@ const BUILDERS: Record<LabId, () => SceneApi> = {
   sound: () => extraScene("sound"),
   light: () => extraScene("light"),
   charge: () => extraScene("charge"),
-  speed: () => extraScene("speed"),
+  stars: () => extraScene("stars"),
 };
 
 function draw2d(ctx: CanvasRenderingContext2D, w: number, h: number, lab: LabId, sim: AnySim): void {

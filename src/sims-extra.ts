@@ -79,11 +79,12 @@ export interface ChargeSim {
   sawRepel: boolean;
   sawAttract: boolean;
 }
-export interface SpeedSim {
-  distance: number;
-  time: number;
-  sawFast: boolean;
-  sawSlow: boolean;
+export interface StarsSim {
+  body: "moon" | "sun" | "ursa" | "jupiter";
+  phase: number;
+  sawMoon: boolean;
+  sawStar: boolean;
+  sawPlanet: boolean;
 }
 
 export type ExtraSim =
@@ -99,7 +100,7 @@ export type ExtraSim =
   | SoundSim
   | LightSim
   | ChargeSim
-  | SpeedSim;
+  | StarsSim;
 
 const FRICTION = { ice: 0.08, wood: 0.42, sand: 0.86 };
 
@@ -128,8 +129,8 @@ export function createExtraSim(lab: ExtraLabId): ExtraSim {
       return { angle: 40, sawSmall: false, sawLarge: false };
     case "charge":
       return { left: "+", right: "+", sawRepel: false, sawAttract: false };
-    case "speed":
-      return { distance: 100, time: 20, sawFast: false, sawSlow: false };
+    case "stars":
+      return { body: "moon", phase: 4, sawMoon: false, sawStar: false, sawPlanet: false };
   }
 }
 
@@ -171,8 +172,14 @@ export function slideOf(sim: FrictionSim): number {
   return (sim.push / 100) * (1 - FRICTION[sim.surface]);
 }
 
-export function speedOf(sim: SpeedSim): number {
-  return sim.time <= 0 ? 0 : sim.distance / sim.time;
+export function moonLitRatio(phase: number): number {
+  const p = ((Math.round(phase) % 8) + 8) % 8;
+  return [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25][p] ?? 0;
+}
+
+export function moonPhaseName(phase: number): string {
+  const p = ((Math.round(phase) % 8) + 8) % 8;
+  return ["new", "crescent", "quarter", "gibbous", "full", "gibbous", "quarter", "crescent"][p] ?? "new";
 }
 
 function num(value: number): number {
@@ -279,13 +286,22 @@ export function extraApply(lab: ExtraLabId, sim: ExtraSim, action: string, value
       }
       return s;
     }
-    case "speed": {
-      const s = { ...(sim as SpeedSim) };
-      if (action === "distance" && typeof value === "number") s.distance = value;
-      if (action === "time" && typeof value === "number") s.time = value;
-      const v = speedOf(s);
-      if (v >= 10) s.sawFast = true;
-      if (v <= 2) s.sawSlow = true;
+    case "stars": {
+      const s = { ...(sim as StarsSim) };
+      if (
+        (value === "moon" || value === "sun" || value === "ursa" || value === "jupiter") &&
+        action === "body"
+      ) {
+        s.body = value;
+        if (value === "moon") s.sawMoon = true;
+        if (value === "sun" || value === "ursa") s.sawStar = true;
+        if (value === "jupiter") s.sawPlanet = true;
+      }
+      if (action === "phase" && typeof value === "number") {
+        s.phase = value;
+        s.body = "moon";
+        s.sawMoon = true;
+      }
       return s;
     }
   }
@@ -338,9 +354,9 @@ export function extraProof(lab: ExtraLabId, sim: ExtraSim): boolean {
       const s = sim as ChargeSim;
       return s.sawRepel && s.sawAttract;
     }
-    case "speed": {
-      const s = sim as SpeedSim;
-      return s.sawFast && s.sawSlow;
+    case "stars": {
+      const s = sim as StarsSim;
+      return s.sawMoon && s.sawStar && s.sawPlanet;
     }
   }
 }
@@ -425,11 +441,11 @@ export function extraTodos(lab: ExtraLabId, sim: ExtraSim): { id: keyof typeof i
         { id: "attract", done: s.sawAttract },
       ];
     }
-    case "speed": {
-      const s = sim as SpeedSim;
+    case "stars": {
+      const s = sim as StarsSim;
       return [
-        { id: "fast", done: s.sawFast },
-        { id: "slow", done: s.sawSlow },
+        { id: "moonPhase", done: s.sawMoon },
+        { id: "solarBody", done: s.sawStar && s.sawPlanet },
       ];
     }
   }
@@ -635,18 +651,47 @@ export function extraLiveView(lab: ExtraLabId, sim: ExtraSim, lang: Lang): LiveV
       meters = [{ id: "gap", label: t(c.pair, lang), ratio: same ? 0.85 : 0.25, tone: same ? "heat" : "oxygen" }];
       break;
     }
-    case "speed": {
-      const s = sim as SpeedSim;
-      const v = speedOf(s);
-      status = `${v.toFixed(1)} m/s`;
-      explain = v >= 10 ? t(copy.explains.fast, lang) : v <= 2 ? t(copy.explains.slow, lang) : t(copy.explains.mid, lang);
-      formulaLive = `v = ${num(s.distance)} / ${num(s.time)} = ${v.toFixed(2)} m/s`;
-      stats = [
-        { id: "d", label: t(c.distance, lang), value: `${num(s.distance)} m` },
-        { id: "t", label: t(c.time, lang), value: `${num(s.time)} s` },
-        { id: "v", label: t(c.speed, lang), value: `${v.toFixed(1)} m/s` },
-      ];
-      meters = [{ id: "v", label: t(c.speed, lang), ratio: clamp(v / 30), tone: "oxygen" }];
+    case "stars": {
+      const s = sim as StarsSim;
+      const lit = moonLitRatio(s.phase);
+      if (s.body === "moon") {
+        status = `${t(c.moon, lang)} · ${moonPhaseName(s.phase)}`;
+        explain = lit <= 0.01 ? t(copy.explains.newMoon, lang) : lit >= 0.99 ? t(copy.explains.fullMoon, lang) : t(copy.explains.phase, lang);
+        formulaLive = `lit ≈ ${(lit * 100).toFixed(0)}%`;
+        stats = [
+          { id: "body", label: t(c.focus, lang), value: t(c.moon, lang) },
+          { id: "phase", label: t(c.phase, lang), value: String(Math.round(s.phase)) },
+          { id: "lit", label: t(c.lit, lang), value: `${(lit * 100).toFixed(0)}%` },
+        ];
+        meters = [{ id: "lit", label: t(c.lit, lang), ratio: lit, tone: "oxygen" }];
+      } else if (s.body === "sun") {
+        status = t(c.sun, lang);
+        explain = t(copy.explains.sun, lang);
+        formulaLive = "own light";
+        stats = [
+          { id: "body", label: t(c.focus, lang), value: t(c.sun, lang) },
+          { id: "light", label: t(c.lightKind, lang), value: t(c.ownLight, lang) },
+        ];
+        meters = [{ id: "glow", label: t(c.sun, lang), ratio: 1, tone: "heat" }];
+      } else if (s.body === "ursa") {
+        status = t(c.ursa, lang);
+        explain = t(copy.explains.ursa, lang);
+        formulaLive = "constellation";
+        stats = [
+          { id: "body", label: t(c.focus, lang), value: t(c.ursa, lang) },
+          { id: "light", label: t(c.lightKind, lang), value: t(c.ownLight, lang) },
+        ];
+        meters = [{ id: "glow", label: t(c.ursa, lang), ratio: 0.7, tone: "oxygen" }];
+      } else {
+        status = t(c.jupiter, lang);
+        explain = t(copy.explains.planet, lang);
+        formulaLive = "reflected light · no twinkle";
+        stats = [
+          { id: "body", label: t(c.focus, lang), value: t(c.jupiter, lang) },
+          { id: "light", label: t(c.lightKind, lang), value: t(c.reflectLight, lang) },
+        ];
+        meters = [{ id: "glow", label: t(c.jupiter, lang), ratio: 0.45, tone: "heat" }];
+      }
       break;
     }
   }

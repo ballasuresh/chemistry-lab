@@ -13,7 +13,7 @@ import type {
   PressureSim,
   ProportionSim,
   SoundSim,
-  SpeedSim,
+  StarsSim,
 } from "./sims-extra";
 import type { ExtraSim } from "./sims-extra";
 import type { ExtraLabId, Lang } from "./types";
@@ -111,9 +111,21 @@ export function extraTestControls(labId: ExtraLabId, sim: ExtraSim, lang: Lang):
           signs.map((item) => ({ ...item, on: s.right === item.id })),
         )}`;
     }
-    case "speed": {
-      const s = sim as SpeedSim;
-      return `${slider("distance", t(c.distance, lang), s.distance, 10, 200, 10)}${slider("time", t(c.time, lang), s.time, 1, 40, 1)}`;
+    case "stars": {
+      const s = sim as StarsSim;
+      const bodies = [
+        { id: "moon", label: t(c.moon, lang) },
+        { id: "sun", label: t(c.sun, lang) },
+        { id: "ursa", label: t(c.ursa, lang) },
+        { id: "jupiter", label: t(c.jupiter, lang) },
+      ];
+      return `
+        <p class="now">${esc(t(c.focus, lang))}</p>
+        ${chips(
+          "body",
+          bodies.map((item) => ({ ...item, on: s.body === item.id })),
+        )}
+        ${s.body === "moon" ? slider("phase", t(c.phase, lang), s.phase, 0, 7, 1) : ""}`;
     }
   }
 }

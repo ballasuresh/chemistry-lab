@@ -7,7 +7,7 @@ export type SubjectId = (typeof SUBJECT_IDS)[number];
 export const CHEMISTRY_LABS = ["fibres", "rusting", "displacement", "fuels", "combustion", "electrolyte"] as const;
 export const BIOLOGY_LABS = ["cell", "microbes", "crops", "reproduce", "conserve", "pollution"] as const;
 export const MATHS_LABS = ["percent", "interest", "proportion", "mensuration", "graph", "exponents"] as const;
-export const PHYSICS_LABS = ["pressure", "friction", "sound", "light", "charge", "speed"] as const;
+export const PHYSICS_LABS = ["pressure", "friction", "sound", "light", "charge", "stars"] as const;
 
 export const LAB_IDS = [...CHEMISTRY_LABS, ...BIOLOGY_LABS, ...MATHS_LABS, ...PHYSICS_LABS] as const;
 
@@ -40,7 +40,7 @@ const SUBJECT_OF: Record<LabId, SubjectId> = {
   sound: "physics",
   light: "physics",
   charge: "physics",
-  speed: "physics",
+  stars: "physics",
 };
 
 export function subjectOf(id: LabId): SubjectId {

@@ -8,8 +8,9 @@ import {
   pressureValue,
   profitPercent,
   simpleInterest,
+  moonLitRatio,
+  moonPhaseName,
   slideOf,
-  speedOf,
   type ChargeSim,
   type ExponentSim,
   type FrictionSim,
@@ -21,7 +22,7 @@ import {
   type PressureSim,
   type ProportionSim,
   type SoundSim,
-  type SpeedSim,
+  type StarsSim,
 } from "./sims-extra";
 import type { ExtraLabId } from "./types";
 import { isBiologyLab } from "./types";
@@ -46,7 +47,7 @@ export const EXTRA_FRAMING: Record<ExtraLabId, { radius: number; phi: number; th
   sound: { radius: 2.5, phi: 1.0, theta: 0.22, lookY: 0.52 },
   light: { radius: 2.4, phi: 0.98, theta: 0.46, lookY: 0.52 },
   charge: { radius: 2.35, phi: 1.0, theta: 0.14, lookY: 0.52 },
-  speed: { radius: 2.55, phi: 1.04, theta: 0.18, lookY: 0.44 },
+  stars: { radius: 2.7, phi: 1.05, theta: 0.12, lookY: 0.62 },
 };
 
 function matte(color: number): THREE.MeshStandardMaterial {
@@ -396,22 +397,68 @@ function chargeScene(): ExtraScene {
   };
 }
 
-function speedScene(): ExtraScene {
+function starsScene(): ExtraScene {
   const group = stage();
-  const track = new THREE.Mesh(new THREE.BoxGeometry(2, 0.05, 0.28), matte(0x1a5562));
-  track.position.set(0, 0.16, 0);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 16), solid(0xc45a1a, 0xc45a1a));
-  ball.castShadow = true;
+  const sky = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.05, 0.08), matte(0x0b1d33));
+  sky.position.set(0, 0.78, -0.28);
+  const moonLit = new THREE.Mesh(new THREE.SphereGeometry(0.28, 28, 20), solid(0xf2f0e4, 0xf2f0e4));
+  const moonDark = new THREE.Mesh(new THREE.SphereGeometry(0.281, 28, 20), matte(0x1a2433));
+  moonLit.position.set(0, 0.82, -0.12);
+  moonDark.position.copy(moonLit.position);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.34, 28, 20), solid(0xf0a020, 0xf0a020));
+  sun.position.set(0, 0.84, -0.1);
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(0.26, 28, 20), solid(0xc48a4a, 0x7a4a22));
+  planet.position.set(0, 0.82, -0.1);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 8, 40), matte(0xe8d4b0));
+  band.rotation.x = Math.PI / 2.4;
+  band.position.copy(planet.position);
+  const ursaGroup = new THREE.Group();
+  const dips: [number, number][] = [
+    [-0.55, 0.55],
+    [-0.28, 0.62],
+    [0.0, 0.58],
+    [0.28, 0.64],
+    [0.52, 0.72],
+    [0.38, 0.92],
+    [0.08, 0.88],
+  ];
+  for (const [x, y] of dips) {
+    const star = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), solid(0xfff4c2, 0xfff4c2));
+    star.position.set(x, y, -0.08);
+    ursaGroup.add(star);
+  }
   const label = tag();
-  label.sprite.position.set(0, 1.15, 0);
-  group.add(track, ball, label.sprite);
+  label.sprite.position.set(0, 1.42, 0);
+  group.add(sky, moonLit, moonDark, sun, planet, band, ursaGroup, label.sprite);
   return {
     group,
-    update(sim, time) {
-      const s = sim as SpeedSim;
-      const v = speedOf(s);
-      ball.position.set(-0.8 + Math.min(1.6, v / 12), 0.32 + Math.sin(time * (2 + v)) * 0.03, 0);
-      label.set(`${v.toFixed(1)} m/s`);
+    update(sim) {
+      const s = sim as StarsSim;
+      const showMoon = s.body === "moon";
+      const showSun = s.body === "sun";
+      const showUrsa = s.body === "ursa";
+      const showPlanet = s.body === "jupiter";
+      moonLit.visible = showMoon;
+      moonDark.visible = showMoon;
+      sun.visible = showSun;
+      ursaGroup.visible = showUrsa;
+      planet.visible = showPlanet;
+      band.visible = showPlanet;
+      if (showMoon) {
+        const lit = moonLitRatio(s.phase);
+        moonDark.scale.set(1, 1, 1);
+        moonDark.rotation.y = 0;
+        // Cover more of the lit sphere as phase goes toward new moon.
+        moonDark.position.x = (0.5 - lit) * 0.42;
+        moonDark.scale.x = 0.55 + (1 - lit) * 0.55;
+        label.set(`Moon · ${moonPhaseName(s.phase)}`);
+      } else if (showSun) {
+        label.set("Sun · own light");
+      } else if (showUrsa) {
+        label.set("Great Bear · constellation");
+      } else {
+        label.set("Jupiter · planet");
+      }
     },
   };
 }
@@ -428,7 +475,7 @@ const BUILD: Record<Exclude<ExtraLabId, import("./types").BiologyLabId>, () => E
   sound: soundScene,
   light: lightScene,
   charge: chargeScene,
-  speed: speedScene,
+  stars: starsScene,
 };
 
 export function extraScene(lab: ExtraLabId): ExtraScene {
@@ -519,8 +566,57 @@ export function drawExtra2d(ctx: CanvasRenderingContext2D, w: number, h: number,
   } else if (lab === "charge") {
     const s = sim as ChargeSim;
     ctx.fillText(`${s.left}    ${s.right}`, w / 2, h / 2);
-  } else {
-    const s = sim as SpeedSim;
-    ctx.fillText(`${speedOf(s).toFixed(1)} m/s`, w / 2, h / 2);
+  } else if (lab === "stars") {
+    const s = sim as StarsSim;
+    ctx.fillStyle = "#0b1d33";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#f2f0e4";
+    if (s.body === "moon") {
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0b1d33";
+      ctx.beginPath();
+      ctx.arc(w / 2 + (0.5 - moonLitRatio(s.phase)) * 60, h / 2, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f2f0e4";
+      ctx.fillText(moonPhaseName(s.phase), w / 2, h * 0.82);
+    } else if (s.body === "sun") {
+      ctx.fillStyle = "#f0a020";
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff4c2";
+      ctx.fillText("Sun", w / 2, h * 0.82);
+    } else if (s.body === "ursa") {
+      const pts: [number, number][] = [
+        [0.28, 0.58],
+        [0.38, 0.52],
+        [0.48, 0.55],
+        [0.58, 0.5],
+        [0.68, 0.44],
+        [0.62, 0.32],
+        [0.5, 0.34],
+      ];
+      ctx.fillStyle = "#fff4c2";
+      for (const [nx, ny] of pts) {
+        ctx.beginPath();
+        ctx.arc(w * nx, h * ny, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillText("Great Bear", w / 2, h * 0.82);
+    } else {
+      ctx.fillStyle = "#c48a4a";
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#e8d4b0";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, 62, 18, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#fff4c2";
+      ctx.fillText("Jupiter", w / 2, h * 0.82);
+    }
   }
 }

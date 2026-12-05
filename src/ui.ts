@@ -1,7 +1,9 @@
 import { CHOICE_IDS, CORRECT, QUIZ_ANSWERS, labs, shell } from "./i18n";
 import type { LabCopy } from "./i18n";
 import type { LabId, Lang, LessonState, LiveView, Phase, ProgressMap, SubjectId } from "./types";
-import { isExtraLab, labsFor, subjectOf } from "./types";
+import { isExtraLab, LAB_IDS, labsFor, subjectOf } from "./types";
+
+export const DEMO_LAB: LabId = "stars";
 import { esc, fill, t } from "./util";
 import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, LiquidId, MetalId, RustingSim, SolutionId } from "./sims";
 import { conducts } from "./sims";
@@ -109,6 +111,7 @@ export function renderHeader(lang: Lang, lesson: LessonState | null, subject: Su
     : subject
       ? `${t(shell.classBand, lang)} · ${t(shell.hubKicker, lang)}`
       : t(shell.classBand, lang);
+  const demo = lesson?.labId === DEMO_LAB ? `<span class="demo-chip">${esc(t(shell.demoChip, lang))}</span>` : "";
   const back = lesson
     ? `<button type="button" class="back-link" data-action="hub">${esc(t(shell.back, lang))}</button>`
     : subject
@@ -129,7 +132,7 @@ export function renderHeader(lang: Lang, lesson: LessonState | null, subject: Su
     <div class="title-row">
       <div>
         ${back}
-        <h1>${esc(title)}</h1>
+        <h1>${esc(title)}${demo}</h1>
         <p class="grade">${esc(grade)}</p>
       </div>
       ${steps}
@@ -145,6 +148,9 @@ function badge(progress: ProgressMap, id: LabId, lang: Lang): string {
 }
 
 export function renderHome(lang: Lang, progress: ProgressMap): string {
+  const total = LAB_IDS.length;
+  const doneAll = LAB_IDS.filter((lab) => progress[lab]?.completed).length;
+  const pctAll = Math.round((doneAll / Math.max(1, total)) * 100);
   const cards = (["chemistry", "biology", "maths", "physics"] as const)
     .map((id) => {
       const ids = labsFor(id);
@@ -166,10 +172,24 @@ export function renderHome(lang: Lang, progress: ProgressMap): string {
     .join("");
   return `
     <div class="hub home-hub">
-      <section class="hub-progress">
-        <p class="kicker">${esc(t(shell.classBand, lang))}</p>
-        <p class="lead">${esc(t(shell.homeLead, lang))}</p>
-        <p class="hub-hint">${esc(t(shell.hubLead, lang))}</p>
+      <section class="hub-progress home-hero">
+        <p class="kicker">${esc(t(shell.series, lang))} · ${esc(t(shell.classBand, lang))}</p>
+        <p class="lead home-hero-lead">${esc(t(shell.homeHero, lang))}</p>
+        <p class="hub-hint">${esc(t(shell.homeLead, lang))}</p>
+        <div class="overall-progress" role="meter" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneAll}" aria-label="${esc(fill(t(shell.overallProgress, lang), { done: doneAll, total }))}">
+          <p class="labs-done">${esc(fill(t(shell.overallProgress, lang), { done: doneAll, total }))}</p>
+          <div class="hub-meter"><span style="width:${pctAll}%"></span></div>
+        </div>
+        <button type="button" class="primary demo-cta" data-action="demo">${esc(t(shell.demoCta, lang))}</button>
+      </section>
+      <section class="how-strip" aria-label="${esc(t(shell.howTitle, lang))}">
+        <p class="how-title">${esc(t(shell.howTitle, lang))}</p>
+        <ol class="how-steps">
+          <li>${esc(t(shell.how1, lang))}</li>
+          <li>${esc(t(shell.how2, lang))}</li>
+          <li>${esc(t(shell.how3, lang))}</li>
+          <li>${esc(t(shell.how4, lang))}</li>
+        </ol>
       </section>
       <div class="subject-grid">${cards}</div>
     </div>`;
@@ -494,6 +514,7 @@ function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
   const copy = labs[labId];
   const key = QUIZ_ANSWERS[labId];
   const score = lesson.answers.reduce<number>((sum, ans, i) => sum + (ans === key[i] ? 1 : 0), 0);
+  const max = copy.questions.length;
   const items = copy.questions
     .map((q, i) => {
       const ok = lesson.answers[i] === key[i];
@@ -507,10 +528,22 @@ function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
     })
     .join("");
   return `
+    <div class="done-celebrate" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
     <p class="kicker">${esc(t(shell.doneTitle, lang))}</p>
     <p class="help">${esc(helpFor("done", lang))}</p>
-    <p class="score"><span>${score}</span><small> / ${copy.questions.length}</small></p>
+    <article class="certificate" aria-label="${esc(t(shell.certificateTitle, lang))}">
+      <p class="certificate-kicker">${esc(t(shell.certificateTitle, lang))}</p>
+      <h2 class="certificate-title">${esc(t(copy.title, lang))}</h2>
+      <p class="certificate-sub">${esc(t(shell.certificateSub, lang))}</p>
+      <p class="score certificate-score"><span>${score}</span><small> / ${max}</small></p>
+      <p class="certificate-score-label">${esc(fill(t(shell.certificateScore, lang), { score, max }))}</p>
+      <p class="certificate-lang">${esc(t(shell.langFull[lang], lang))}</p>
+    </article>
     <p class="lead">${esc(t(copy.doneBody, lang))}</p>
+    <button type="button" class="primary share-btn" data-action="share">${esc(t(shell.shareLab, lang))}</button>
+    <p class="share-note" id="share-note" hidden>${esc(t(shell.shareCopied, lang))}</p>
     <ol class="review">${items}</ol>
     <button type="button" class="primary" data-action="retry">${esc(t(shell.retry, lang))}</button>
     <button type="button" data-action="hub">${esc(t(shell.againHub, lang))}</button>

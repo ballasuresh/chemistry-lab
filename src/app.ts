@@ -3,9 +3,9 @@ import { applyAction, createSim, liveView, stepSim } from "./sims";
 import type { AnySim } from "./sims";
 import type { LabId, Lang, LessonState, ProgressMap, SubjectId } from "./types";
 import { subjectOf } from "./types";
-import { isLabId, isLang, isSubject, loadLang, loadProgress, minutesSince, report, saveLang, saveProgress, t } from "./util";
+import { fill, isLabId, isLang, isSubject, loadLang, loadProgress, minutesSince, report, saveLang, saveProgress, t } from "./util";
 import { parseRoute, pushRoute } from "./routes";
-import { renderHeader, renderHome, renderHub, renderPanel, scoreOf, todoState } from "./ui";
+import { DEMO_LAB, renderHeader, renderHome, renderHub, renderPanel, scoreOf, todoState } from "./ui";
 import { Viewport } from "./viewport";
 
 function freshLesson(labId: LabId): LessonState {
@@ -241,6 +241,10 @@ export function startApp(root: HTMLElement): void {
       goHub();
       return;
     }
+    if (action === "demo") {
+      openLab(DEMO_LAB);
+      return;
+    }
     const subjectPick = (node as HTMLElement).dataset.subject ?? null;
     if (action === "subject" && isSubject(subjectPick)) {
       openSubject(subjectPick);
@@ -251,6 +255,33 @@ export function startApp(root: HTMLElement): void {
       return;
     }
     if (!lesson || !sim) return;
+    if (action === "share" && lesson.phase === "done") {
+      const scored = scoreOf(lesson);
+      const sub = subjectOf(lesson.labId);
+      const url = `${window.location.origin}/${sub}/${lesson.labId}`;
+      const text = fill(t(shell.shareTemplate, lang), {
+        lab: t(labs[lesson.labId].title, lang),
+        score: scored.score,
+        max: scored.maxScore,
+        url,
+      });
+      const note = main.querySelector("#share-note") as HTMLElement | null;
+      const showCopied = () => {
+        if (!note) return;
+        note.hidden = false;
+        window.setTimeout(() => {
+          note.hidden = true;
+        }, 1800);
+      };
+      if (navigator.clipboard?.writeText) {
+        void navigator.clipboard.writeText(text).then(showCopied).catch(() => {
+          window.prompt(t(shell.shareLab, lang), text);
+        });
+      } else {
+        window.prompt(t(shell.shareLab, lang), text);
+      }
+      return;
+    }
     if (choice && lesson.phase === "predict") {
       pending = choice;
       paint(true);

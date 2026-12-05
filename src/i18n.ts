@@ -6,7 +6,7 @@ import { EXTRA_CHOICES, EXTRA_CORRECT, EXTRA_LABS, EXTRA_QUIZ } from "./i18n-ext
 export type { LabCopy };
 
 export const shell = {
-  series: L("Life Simulation Labs", "లైఫ్ సిమ్యులేషన్ ల్యాబ్స్", "लाइफ सिमुलेशन लैब्स"),
+  series: L("AI Nestham", "AI నెస్తం", "AI नेस्थम"),
   brand: L("Class 8 Labs", "8వ తరగతి ల్యాబ్స్", "कक्षा 8 लैब्स"),
   classBand: L("Class 8", "8వ తరగతి", "कक्षा 8"),
   hubKicker: L("Six labs", "ఆరు ప్రయోగాలు", "छह प्रयोग"),
@@ -17,10 +17,28 @@ export const shell = {
     "एक प्रयोग चुनें। अंदाज़, करके देखो, क्यों, फिर 4 प्रश्न।",
   ),
   homeTitle: L("Choose a subject", "ఒక సబ్జెక్టు ఎంచుకోండి", "एक विषय चुनें"),
+  homeHero: L(
+    "Class 8 virtual labs with live 3D experiments.",
+    "లైవ్ 3D ప్రయోగాలతో 8వ తరగతి వర్చువల్ ల్యాబ్స్.",
+    "लाइव 3D प्रयोगों के साथ कक्षा 8 वर्चुअल लैब्स।",
+  ),
   homeLead: L(
     "Pick a subject. Every lab walks you through Guess, Try it, Why, then a short quiz.",
     "ఒక సబ్జెక్టు ఎంచుకోండి. ప్రతి ప్రయోగం ఊహ, ప్రయత్నం, ఎందుకు, తర్వాత చిన్న క్విజ్.",
     "एक विषय चुनें। हर प्रयोग में अंदाज़, करके देखो, क्यों, फिर छोटी क्विज़।",
+  ),
+  overallProgress: L("Lab progress: {done} / {total}", "ల్యాబ్ పురోగతి: {done} / {total}", "लैब प्रगति: {done} / {total}"),
+  demoCta: L("Try a demo lab", "డెమో ప్రయోగం చూడండి", "डेमो प्रयोग आज़माएँ"),
+  demoChip: L("Demo", "డెమో", "डेमो"),
+  certificateTitle: L("Lab certificate", "ప్రయోగ ధృవీకరణ", "प्रयोग प्रमाणपत्र"),
+  certificateSub: L("Class 8 · AI Nestham", "8వ తరగతి · AI నెస్తం", "कक्षा 8 · AI नेस्थम"),
+  certificateScore: L("Score {score} / {max}", "స్కోరు {score} / {max}", "स्कोर {score} / {max}"),
+  shareLab: L("Copy share text", "షేర్ టెక్స్ట్ కాపీ", "शेयर टेक्स्ट कॉपी करें"),
+  shareCopied: L("Copied!", "కాపీ అయింది!", "कॉपी हो गया!"),
+  shareTemplate: L(
+    "I finished {lab} on AI Nestham Class 8 Labs — score {score}/{max}. Open: {url}",
+    "AI నెస్తం 8వ తరగతి ల్యాబ్స్‌లో {lab} పూర్తి — స్కోరు {score}/{max}. లింక్: {url}",
+    "AI नेस्थम कक्षा 8 लैब्स में {lab} पूरा — स्कोर {score}/{max}। लिंक: {url}",
   ),
   allSubjects: L("All subjects", "అన్ని సబ్జెక్టులు", "सभी विषय"),
   subjectName: {

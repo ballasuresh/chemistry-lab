@@ -19,12 +19,12 @@ type SceneApi = {
 type Frame = { radius: number; phi: number; theta: number; lookY: number };
 
 const FRAMING: Record<LabId, Frame> = {
-  combustion: { radius: 2.55, phi: 1.05, theta: 0.42, lookY: 0.52 },
-  rusting: { radius: 2.65, phi: 1.0, theta: 0.45, lookY: 0.56 },
-  displacement: { radius: 2.35, phi: 1.02, theta: 0.42, lookY: 0.54 },
-  fuels: { radius: 2.9, phi: 1.06, theta: 0.38, lookY: 0.58 },
-  electrolyte: { radius: 2.4, phi: 1.02, theta: 0.4, lookY: 0.54 },
-  fibres: { radius: 2.55, phi: 1.03, theta: 0.38, lookY: 0.48 },
+  combustion: { radius: 2.35, phi: 1.02, theta: 0.38, lookY: 0.5 },
+  rusting: { radius: 2.45, phi: 0.98, theta: 0.42, lookY: 0.54 },
+  displacement: { radius: 2.15, phi: 1.0, theta: 0.38, lookY: 0.52 },
+  fuels: { radius: 2.65, phi: 1.04, theta: 0.34, lookY: 0.56 },
+  electrolyte: { radius: 2.2, phi: 1.0, theta: 0.36, lookY: 0.52 },
+  fibres: { radius: 2.35, phi: 1.01, theta: 0.34, lookY: 0.46 },
   ...EXTRA_FRAMING,
 };
 
@@ -1097,7 +1097,7 @@ export class Viewport {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer = renderer;
       this.scene = new THREE.Scene();
-      this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
+      this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
       addLights(this.scene);
       this.scene.add(this.content);
       this.pmrem = new THREE.PMREMGenerator(renderer);

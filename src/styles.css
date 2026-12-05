@@ -184,63 +184,68 @@ a:focus-visible {
   overflow: visible;
 }
 
-/* Lab run: bigger experiment image, compact chrome under it */
+/* Lab run: first screen = full experiment view (not half/half) */
 .app.lab-mode {
-  gap: 6px;
-  padding: 8px 12px 10px;
-  max-width: 1440px;
+  gap: 0;
+  padding: 0 10px 12px;
+  max-width: 1600px;
 }
 
 .app.lab-mode header {
-  padding: 8px 6px 10px;
+  padding: 6px 4px 6px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
   z-index: 30;
-  background: #fffffff2;
+  background: #fffffff5;
   backdrop-filter: blur(10px);
   border-bottom: 1px solid #14b8a633;
-  border-radius: 0 0 16px 16px;
 }
 
 .app.lab-mode .series {
-  font-size: 0.68rem;
+  display: none;
 }
 
 .app.lab-mode .brand {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
 }
 
 .app.lab-mode .langs button {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 6px 10px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 8px;
+}
+
+.app.lab-mode .title-row {
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .app.lab-mode h1 {
-  margin: 4px 0 0;
-  font-size: 1.28rem;
+  margin: 0;
+  font-size: 1.12rem;
 }
 
 .app.lab-mode .grade {
-  margin: 0;
-  font-size: 0.85rem;
+  display: none;
 }
 
 .app.lab-mode .back-link {
-  font-size: 0.84rem;
+  font-size: 0.8rem;
+  margin: 0;
 }
 
 .app.lab-mode .steps li {
-  min-height: 30px;
-  padding: 4px 10px 4px 6px;
-  font-size: 0.84rem;
+  min-height: 28px;
+  padding: 3px 10px 3px 6px;
+  font-size: 0.8rem;
 }
 
 .app.lab-mode .steps .num {
-  width: 20px;
-  height: 20px;
-  font-size: 0.72rem;
+  width: 18px;
+  height: 18px;
+  font-size: 0.68rem;
 }
 
 .app.lab-mode .stage {
@@ -250,22 +255,47 @@ a:focus-visible {
   height: auto;
   min-height: 0;
   grid-template-rows: none;
-  gap: 10px;
+  gap: 0;
 }
 
+/* Nearly full first screen — controls live below after scroll */
 .app.lab-mode .viewport {
   flex: 0 0 auto;
-  height: min(74vh, 760px);
-  min-height: 420px;
+  width: 100%;
+  height: calc(100dvh - 92px);
+  min-height: 480px;
+  max-height: none;
   position: relative;
   z-index: 1;
+  border-radius: 18px;
+  margin-top: 6px;
+}
+
+.app.lab-mode .viewport::after {
+  content: "Scroll for Question & Buttons";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--teal-dark);
+  background: #ffffffef;
+  border: 1px solid #14b8a666;
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 6px 16px #0b7f7425;
 }
 
 .app.lab-mode .panel {
   flex: 0 0 auto;
   overflow: visible;
   min-height: 0;
-  padding: 12px 14px 28px;
+  padding: 16px 14px 32px;
+  margin-top: 12px;
   position: relative;
   z-index: 2;
 }
@@ -487,8 +517,8 @@ h1 {
   border: 2px solid #14b8a6aa;
   box-shadow: var(--shadow-lift), inset 0 1px 0 #ffffffee;
   flex: 0 0 auto;
-  height: min(68vh, 680px);
-  min-height: 360px;
+  height: min(70vh, 720px);
+  min-height: 380px;
 }
 
 .viewport canvas {
@@ -1692,17 +1722,28 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .viewport {
-    height: min(52dvh, 480px);
-    min-height: 260px;
+    height: min(58dvh, 520px);
+    min-height: 280px;
+  }
+
+  .app.lab-mode {
+    padding: 0 6px 10px;
   }
 
   .app.lab-mode header {
-    padding: 4px 2px 6px;
+    padding: 4px 2px 4px;
   }
 
   .app.lab-mode .viewport {
-    height: min(56dvh, 520px);
-    min-height: 280px;
+    height: calc(100dvh - 118px);
+    min-height: 320px;
+    margin-top: 4px;
+  }
+
+  .app.lab-mode .viewport::after {
+    font-size: 0.7rem;
+    padding: 5px 12px;
+    bottom: 10px;
   }
 
   .card-photo {
@@ -1778,12 +1819,12 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .viewport {
-    height: min(58vh, 520px);
-    min-height: 260px;
+    height: min(62vh, 560px);
+    min-height: 280px;
   }
 
   .app.lab-mode .viewport {
-    height: min(64vh, 560px);
+    height: calc(100dvh - 84px);
     min-height: 300px;
   }
 
@@ -1796,8 +1837,8 @@ input[type="range"]::-moz-range-thumb {
 
 @media (min-width: 1100px) {
   .app.lab-mode .viewport {
-    height: min(78vh, 820px);
-    min-height: 480px;
+    height: calc(100dvh - 88px);
+    min-height: 520px;
   }
 
   .card-photo {

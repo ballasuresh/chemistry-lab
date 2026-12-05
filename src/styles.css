@@ -49,12 +49,41 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#app {
+html {
   height: 100%;
   margin: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: #0d9488 #e6f4f1;
+}
+
+html::-webkit-scrollbar {
+  width: 14px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #e6f4f1;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2fe0cf, #0d9488);
+  border: 3px solid #e6f4f1;
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffd24a, #ffb000);
+}
+
+body,
+#app {
+  min-height: 100%;
+  height: auto;
+  margin: 0;
+  overflow: visible;
 }
 
 body {
@@ -147,38 +176,12 @@ a:focus-visible {
   gap: 10px;
   max-width: 1360px;
   width: 100%;
-  height: 100dvh;
+  min-height: 100dvh;
+  height: auto;
   margin: 0 auto;
-  padding: 12px 14px 14px;
+  padding: 12px 14px 18px;
   display: flex;
-  /* One scrollbar only — right side, when content needs it */
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: #14b8a6 #e8f4f2;
-}
-
-.app::-webkit-scrollbar {
-  width: 12px;
-}
-
-.app::-webkit-scrollbar-track {
-  background: #e8f4f2;
-  border-radius: 999px;
-  margin: 8px 0;
-}
-
-.app::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #2fe0cf, #0d9488);
-  border: 3px solid #e8f4f2;
-  border-radius: 999px;
-}
-
-.app::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ffd24a, #ffb000);
+  overflow: visible;
 }
 
 /* Lab run: bigger experiment image, compact chrome under it */
@@ -252,20 +255,19 @@ a:focus-visible {
 
 .app.lab-mode .viewport {
   flex: 0 0 auto;
-  height: min(62vh, 620px);
-  min-height: 340px;
-  position: sticky;
-  top: 72px;
-  z-index: 20;
+  height: min(58vh, 560px);
+  min-height: 300px;
+  position: relative;
+  z-index: 1;
 }
 
 .app.lab-mode .panel {
   flex: 0 0 auto;
   overflow: visible;
   min-height: 0;
-  padding: 10px 12px 20px;
+  padding: 12px 14px 28px;
   position: relative;
-  z-index: 10;
+  z-index: 2;
 }
 
 .app.lab-mode .experiment-board {
@@ -490,7 +492,8 @@ h1 {
 }
 
 .viewport canvas {
-  touch-action: none;
+  /* Allow page scroll on touch; drag still orbits the lab */
+  touch-action: pan-y;
   cursor: grab;
   display: block;
   position: absolute;
@@ -1487,7 +1490,6 @@ input[type="range"]::-moz-range-thumb {
   .app.lab-mode .viewport {
     height: min(42dvh, 400px);
     min-height: 220px;
-    top: 108px;
   }
 
   .app.lab-mode .stage {
@@ -1577,9 +1579,8 @@ input[type="range"]::-moz-range-thumb {
 
 @media (min-width: 1100px) {
   .app.lab-mode .viewport {
-    height: min(66vh, 660px);
-    min-height: 380px;
-    top: 68px;
+    height: min(62vh, 600px);
+    min-height: 360px;
   }
 }
 
@@ -1603,8 +1604,7 @@ input[type="range"]::-moz-range-thumb {
     animation: none !important;
   }
 
-  .app.lab-mode header,
-  .app.lab-mode .viewport {
+  .app.lab-mode header {
     position: static;
   }
 }

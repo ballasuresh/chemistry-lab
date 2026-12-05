@@ -4,6 +4,7 @@ import type { AnySim } from "./sims";
 import type { LabId, Lang, LessonState, ProgressMap, SubjectId } from "./types";
 import { subjectOf } from "./types";
 import { isLabId, isLang, isSubject, loadLang, loadProgress, minutesSince, report, saveLang, saveProgress, t } from "./util";
+import { parseRoute, pushRoute } from "./routes";
 import { renderHeader, renderHome, renderHub, renderPanel, scoreOf, todoState } from "./ui";
 import { Viewport } from "./viewport";
 
@@ -25,15 +26,13 @@ export function startApp(root: HTMLElement): void {
   let sim: AnySim | null = null;
   let pending: string | null = null;
   let startedAt = Date.now();
-  const params = new URLSearchParams(window.location.search);
-  const initialLab = params.get("lab");
-  const initialSubject = params.get("subject");
-  if (isLabId(initialLab)) {
-    subject = subjectOf(initialLab);
-    lesson = freshLesson(initialLab);
-    sim = createSim(initialLab);
-  } else if (isSubject(initialSubject)) {
-    subject = initialSubject;
+  const boot = parseRoute();
+  if (boot.kind === "lab") {
+    subject = boot.subject;
+    lesson = freshLesson(boot.lab);
+    sim = createSim(boot.lab);
+  } else if (boot.kind === "subject") {
+    subject = boot.subject;
   }
 
   root.innerHTML = `
@@ -65,12 +64,7 @@ export function startApp(root: HTMLElement): void {
     sim = createSim(id);
     pending = null;
     startedAt = Date.now();
-    if (push) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("subject", subject);
-      url.searchParams.set("lab", id);
-      window.history.pushState({ lab: id, subject }, "", url);
-    }
+    if (push) pushRoute({ kind: "lab", subject, lab: id });
     report("started", { lab: id, subject, grade: 8 });
     paint(true);
   };
@@ -80,12 +74,7 @@ export function startApp(root: HTMLElement): void {
     lesson = null;
     sim = null;
     pending = null;
-    if (push) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("subject", id);
-      url.searchParams.delete("lab");
-      window.history.pushState({ subject: id }, "", url);
-    }
+    if (push) pushRoute({ kind: "subject", subject: id });
     paint(true);
   };
 
@@ -94,12 +83,7 @@ export function startApp(root: HTMLElement): void {
     lesson = null;
     sim = null;
     pending = null;
-    if (push) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("lab");
-      url.searchParams.delete("subject");
-      window.history.pushState({}, "", url);
-    }
+    if (push) pushRoute({ kind: "home" });
     paint(true);
   };
 
@@ -111,12 +95,7 @@ export function startApp(root: HTMLElement): void {
     lesson = null;
     sim = null;
     pending = null;
-    if (push) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("subject", subject);
-      url.searchParams.delete("lab");
-      window.history.pushState({ subject }, "", url);
-    }
+    if (push) pushRoute({ kind: "subject", subject });
     paint(true);
   };
 
@@ -125,7 +104,12 @@ export function startApp(root: HTMLElement): void {
     const shellEl = root.querySelector("#shell") as HTMLElement;
     shellEl.classList.toggle("lab-mode", Boolean(lesson));
     const copy = lesson ? labs[lesson.labId] : null;
-    document.title = copy ? `${tBrand()} — ${tTitle(copy)}` : `${tBrand()} — ${shell.classBand[lang]}`;
+    const series = t(shell.series, lang);
+    document.title = copy
+      ? `${tTitle(copy)} · ${tBrand()} · ${series}`
+      : subject
+        ? `${t(shell.subjectName[subject], lang)} · ${tBrand()} · ${series}`
+        : `${series} — ${tBrand()}`;
     header.innerHTML = renderHeader(lang, lesson, subject);
     if (!lesson || !sim) {
       viewport?.dispose();
@@ -352,11 +336,9 @@ export function startApp(root: HTMLElement): void {
   });
 
   window.addEventListener("popstate", () => {
-    const next = new URLSearchParams(window.location.search);
-    const lab = next.get("lab");
-    const picked = next.get("subject");
-    if (isLabId(lab)) openLab(lab, false);
-    else if (isSubject(picked)) openSubject(picked, false);
+    const next = parseRoute();
+    if (next.kind === "lab") openLab(next.lab, false);
+    else if (next.kind === "subject") openSubject(next.subject, false);
     else goHome(false);
   });
 

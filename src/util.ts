@@ -44,8 +44,10 @@ export function isSubject(value: string | null): value is SubjectId {
   return !!value && (SUBJECT_IDS as readonly string[]).includes(value);
 }
 
-const LANG_KEY = "chemistry-lab-lang";
-const PROGRESS_KEY = "chemistry-lab-progress";
+const LANG_KEY = "life-sim-labs-lang";
+const PROGRESS_KEY = "life-sim-labs-progress";
+const LEGACY_LANG_KEY = "chemistry-lab-lang";
+const LEGACY_PROGRESS_KEY = "chemistry-lab-progress";
 
 function memoryStore(): Storage {
   const map = new Map<string, string>();
@@ -87,8 +89,11 @@ const storage = store();
 export function loadLang(search: string): Lang {
   const fromUrl = new URLSearchParams(search).get("lang");
   if (isLang(fromUrl)) return fromUrl;
-  const saved = storage.getItem(LANG_KEY);
-  if (isLang(saved)) return saved;
+  const saved = storage.getItem(LANG_KEY) ?? storage.getItem(LEGACY_LANG_KEY);
+  if (isLang(saved)) {
+    storage.setItem(LANG_KEY, saved);
+    return saved;
+  }
   return "en";
 }
 
@@ -98,11 +103,13 @@ export function saveLang(lang: Lang): void {
 
 export function loadProgress(): Partial<Record<LabId, { completed: boolean; score: number; maxScore: number }>> {
   try {
-    const raw = storage.getItem(PROGRESS_KEY);
+    const raw = storage.getItem(PROGRESS_KEY) ?? storage.getItem(LEGACY_PROGRESS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object") return {};
-    return parsed as Partial<Record<LabId, { completed: boolean; score: number; maxScore: number }>>;
+    const progress = parsed as Partial<Record<LabId, { completed: boolean; score: number; maxScore: number }>>;
+    storage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    return progress;
   } catch {
     return {};
   }
@@ -116,7 +123,7 @@ export function saveProgress(
 
 export function report(event: string, payload: Record<string, unknown> = {}): void {
   const parentOrigin = new URLSearchParams(window.location.search).get("parentOrigin");
-  const message = { source: "chemistry-lab", event, ...payload };
+  const message = { source: "life-sim-labs", event, ...payload };
   try {
     window.parent?.postMessage(message, parentOrigin || "*");
   } catch {

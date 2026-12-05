@@ -1,7 +1,7 @@
 import { CHOICE_IDS, CORRECT, QUIZ_ANSWERS, labs, shell } from "./i18n";
 import type { LabCopy } from "./i18n";
 import type { LabId, Lang, LessonState, LiveView, Phase, ProgressMap, SubjectId } from "./types";
-import { isExtraLab, labsFor } from "./types";
+import { isExtraLab, labsFor, subjectOf } from "./types";
 import { esc, fill, t } from "./util";
 import type { AnySim, CombustionSim, DisplacementSim, ElectrolyteSim, FibresSim, FuelsSim, LiquidId, MetalId, RustingSim, SolutionId } from "./sims";
 import { conducts } from "./sims";
@@ -149,11 +149,14 @@ export function renderHome(lang: Lang, progress: ProgressMap): string {
     .map((id) => {
       const ids = labsFor(id);
       const done = ids.filter((lab) => progress[lab]?.completed).length;
+      const pct = Math.round((done / Math.max(1, ids.length)) * 100);
       return `
         <button type="button" class="subject-card ${id}" data-action="subject" data-subject="${id}">
+          <span class="subject-mark" aria-hidden="true"></span>
           <p class="chapter">${esc(t(shell.classBand, lang))}</p>
           <h2>${esc(t(shell.subjectName[id], lang))}</h2>
           <p class="job-line">${esc(t(shell.subjectLead[id], lang))}</p>
+          <div class="subject-meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
           <div class="card-foot">
             <span class="badge">${esc(fill(t(shell.labsDone, lang), { done, total: ids.length }))}</span>
             <span class="card-cta">${esc(t(shell.open, lang))}</span>
@@ -162,9 +165,11 @@ export function renderHome(lang: Lang, progress: ProgressMap): string {
     })
     .join("");
   return `
-    <div class="hub">
+    <div class="hub home-hub">
       <section class="hub-progress">
+        <p class="kicker">${esc(t(shell.classBand, lang))}</p>
         <p class="lead">${esc(t(shell.homeLead, lang))}</p>
+        <p class="hub-hint">${esc(t(shell.hubLead, lang))}</p>
       </section>
       <div class="subject-grid">${cards}</div>
     </div>`;
@@ -179,10 +184,13 @@ export function renderHub(lang: Lang, progress: ProgressMap, subject: SubjectId)
     const start = id === firstOpen && !progress[id]?.completed;
     const done = Boolean(progress[id]?.completed);
     const cta = done ? t(shell.openAgain, lang) : t(shell.open, lang);
+    const sub = subjectOf(id);
     return `
-      <button type="button" class="lab-card${start ? " start-here" : ""}${done ? " is-done" : ""}" data-action="open" data-lab="${id}">
+      <button type="button" class="lab-card ${sub}${start ? " start-here" : ""}${done ? " is-done" : ""}" data-action="open" data-lab="${id}">
         ${start ? `<span class="ribbon">${esc(t(shell.startHere, lang))}</span>` : ""}
-        <img class="card-photo" src="${POSTERS[id]}" alt="${esc(t(lab.title, lang))}" width="640" height="480" />
+        <div class="card-photo-wrap">
+          <img class="card-photo" src="${POSTERS[id]}" alt="${esc(t(lab.title, lang))}" width="640" height="480" loading="lazy" />
+        </div>
         <div class="card-body">
           <p class="chapter">${esc(fill(t(shell.labNum, lang), { n: i + 1 }))} · ${esc(t(lab.chapter, lang))}</p>
           <h2>${esc(t(lab.title, lang))}</h2>
@@ -195,8 +203,9 @@ export function renderHub(lang: Lang, progress: ProgressMap, subject: SubjectId)
       </button>`;
   }).join("");
   return `
-    <div class="hub">
+    <div class="hub subject-hub ${subject}">
       <section class="hub-progress">
+        <p class="kicker">${esc(t(shell.subjectName[subject], lang))}</p>
         <p class="lead">${esc(t(shell.hubLead, lang))}</p>
         <p class="labs-done">${esc(fill(t(shell.labsDone, lang), { done: doneCount, total: ids.length }))}</p>
         <div class="hub-meter" role="meter" aria-valuemin="0" aria-valuemax="${ids.length}" aria-valuenow="${doneCount}" aria-label="${esc(fill(t(shell.labsDone, lang), { done: doneCount, total: ids.length }))}"><span style="width:${(doneCount / ids.length) * 100}%"></span></div>

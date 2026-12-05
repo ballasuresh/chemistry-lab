@@ -7,7 +7,7 @@ import { fill, isLabId, isLang, isSubject, loadLang, loadProgress, minutesSince,
 import { parseRoute, pushRoute } from "./routes";
 import { DEMO_LAB, renderHeader, renderHome, renderHub, renderPanel, scoreOf, todoState } from "./ui";
 import { nudgeAdjust, primaryAdjust, readAdjustValue } from "./lab-adjust";
-import { Viewport } from "./viewport";
+import { Viewport, drawLabFigure } from "./viewport";
 
 function freshLesson(labId: LabId): LessonState {
   return {
@@ -146,19 +146,7 @@ export function startApp(root: HTMLElement): void {
         viewport?.setSim(sim);
         paint(true);
       };
-      viewport.onAdjust = (dx) => {
-        if (!lesson || !sim) return;
-        if (lesson.phase !== "test" && lesson.phase !== "observe") return;
-        const current = readAdjustValue(lesson.labId, sim as unknown as Record<string, unknown>);
-        const spec = primaryAdjust(lesson.labId);
-        if (current === null || !spec) return;
-        const next = nudgeAdjust(lesson.labId, current, dx);
-        if (next === current) return;
-        sim = applyAction(lesson.labId, sim, spec.action, next);
-        viewport?.setSim(sim);
-        paint(false);
-        updateLive();
-      };
+      viewport.onAdjust = (dx) => applyBenchAdjust(dx);
       activeLab = null;
     }
     if (viewport) {
@@ -186,6 +174,31 @@ export function startApp(root: HTMLElement): void {
       lastPanelLab = lesson.labId;
       lastPanelPhase = lesson.phase;
     }
+    paintBenchFigure();
+  }
+
+  function paintBenchFigure(): void {
+    if (!lesson || !sim) return;
+    const canvas = main.querySelector("#bench-figure") as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let cssW = canvas.clientWidth;
+    let cssH = canvas.clientHeight;
+    if (cssW < 2) {
+      requestAnimationFrame(() => paintBenchFigure());
+      return;
+    }
+    if (cssH < 2) cssH = Math.round(cssW * 0.75);
+    const w = Math.max(1, Math.round(cssW * dpr));
+    const h = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    drawLabFigure(ctx, w, h, lesson.labId, sim);
+    canvas.classList.toggle("can-drag", Boolean(primaryAdjust(lesson.labId)));
   }
 
   function tBrand(): string {
@@ -204,7 +217,7 @@ export function startApp(root: HTMLElement): void {
 
   function updateLive(): void {
     if (!lesson || !sim) return;
-    if (lesson.phase !== "test" && lesson.phase !== "prove") return;
+    if (lesson.phase !== "test" && lesson.phase !== "observe" && lesson.phase !== "prove") return;
     const panel = main.querySelector("#panel");
     if (!panel) return;
     const live = liveView(lesson.labId, sim, lang);
@@ -235,7 +248,54 @@ export function startApp(root: HTMLElement): void {
       const tick = row.querySelector(".tick");
       if (tick) tick.textContent = item.done ? "✓" : "";
     });
+    paintBenchFigure();
   }
+
+  function applyBenchAdjust(dx: number): void {
+    if (!lesson || !sim) return;
+    if (lesson.phase !== "test" && lesson.phase !== "observe") return;
+    const current = readAdjustValue(lesson.labId, sim as unknown as Record<string, unknown>);
+    const spec = primaryAdjust(lesson.labId);
+    if (current === null || !spec) return;
+    const next = nudgeAdjust(lesson.labId, current, dx);
+    if (next === current) return;
+    sim = applyAction(lesson.labId, sim, spec.action, next);
+    viewport?.setSim(sim);
+    const range = main.querySelector(`input[type="range"][data-action="${spec.action}"]`) as HTMLInputElement | null;
+    if (range) range.value = String(next);
+    if (range?.dataset.readout) {
+      const readout = main.querySelector(`#${range.dataset.readout}`);
+      if (readout) {
+        const step = Number(range.step);
+        readout.textContent = Number.isInteger(step) ? String(Math.round(next)) : next.toFixed(1);
+      }
+    }
+    updateLive();
+  }
+
+  let benchDragX: number | null = null;
+  root.addEventListener("pointerdown", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLCanvasElement) || target.id !== "bench-figure") return;
+    if (!lesson || !primaryAdjust(lesson.labId)) return;
+    if (lesson.phase !== "test" && lesson.phase !== "observe") return;
+    benchDragX = event.clientX;
+    target.setPointerCapture(event.pointerId);
+  });
+  root.addEventListener("pointermove", (event) => {
+    if (benchDragX === null) return;
+    const target = event.target;
+    if (!(target instanceof HTMLCanvasElement) || target.id !== "bench-figure") return;
+    const dx = event.clientX - benchDragX;
+    if (Math.abs(dx) < 8) return;
+    benchDragX = event.clientX;
+    applyBenchAdjust(dx);
+  });
+  const endBenchDrag = () => {
+    benchDragX = null;
+  };
+  root.addEventListener("pointerup", endBenchDrag);
+  root.addEventListener("pointercancel", endBenchDrag);
 
   root.addEventListener("click", (event) => {
     const target = event.target;

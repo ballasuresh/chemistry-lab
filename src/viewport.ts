@@ -968,6 +968,11 @@ const BUILDERS: Record<LabId, () => SceneApi> = {
   stars: () => extraScene("stars"),
 };
 
+/** Live school-bench figure used by the panel canvas and 2D fallback. */
+export function drawLabFigure(ctx: CanvasRenderingContext2D, w: number, h: number, lab: LabId, sim: AnySim): void {
+  draw2d(ctx, w, h, lab, sim);
+}
+
 function draw2d(ctx: CanvasRenderingContext2D, w: number, h: number, lab: LabId, sim: AnySim): void {
   if (isExtraLab(lab)) {
     drawExtra2d(ctx, w, h, lab, sim);
@@ -1221,7 +1226,7 @@ export class Viewport {
       return;
     }
     const ctx = this.canvas.getContext("2d");
-    if (ctx && this.sim) draw2d(ctx, this.canvas.width, this.canvas.height, this.lab, this.sim);
+    if (ctx && this.sim) drawLabFigure(ctx, this.canvas.width, this.canvas.height, this.lab, this.sim);
   }
 
   dispose(): void {

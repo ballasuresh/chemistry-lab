@@ -329,11 +329,13 @@ function chip(id: string, label: string, selected: boolean, action: string, extr
 
 function labMoment(labId: LabId, lang: Lang, doNow: string, lookFor: string, think: string): string {
   const title = t(labs[labId].title, lang);
+  const canDrag = Boolean(primaryAdjust(labId));
   return `
     <figure class="lab-moment">
       <div class="lab-moment-frame">
-        <img src="${POSTERS[labId]}" alt="${esc(title)}" width="640" height="480" loading="lazy" />
-        <p class="lab-moment-tag">${esc(t(shell.momentTitle, lang))}</p>
+        <canvas id="bench-figure" class="bench-figure" width="640" height="480" role="img" aria-label="${esc(title)}"></canvas>
+        <p class="lab-moment-tag">${esc(t(shell.momentTitle, lang))} · live</p>
+        <p class="lab-moment-drag">${esc(canDrag ? t(shell.imageDrag, lang) : t(shell.imageTap, lang))}</p>
       </div>
       <figcaption class="lab-moment-notes">
         <p><span>${esc(t(shell.momentDo, lang))}</span> ${esc(doNow)}</p>

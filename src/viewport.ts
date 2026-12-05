@@ -20,7 +20,7 @@ type Frame = { radius: number; phi: number; theta: number; lookY: number };
 
 const FRAMING: Record<LabId, Frame> = {
   combustion: { radius: 3.45, phi: 1.1, theta: 0.52, lookY: 0.48 },
-  rusting: { radius: 3.4, phi: 1.08, theta: 0.4, lookY: 0.48 },
+  rusting: { radius: 3.55, phi: 1.05, theta: 0.55, lookY: 0.52 },
   displacement: { radius: 3.2, phi: 1.06, theta: 0.52, lookY: 0.5 },
   fuels: { radius: 4.0, phi: 1.14, theta: 0.48, lookY: 0.52 },
   electrolyte: { radius: 3.25, phi: 1.06, theta: 0.5, lookY: 0.5 },
@@ -62,31 +62,36 @@ function metal(color = TEAL, extra: Record<string, unknown> = {}): THREE.MeshSta
 
 function glass(): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
-    color: 0xb7e3ec,
-    roughness: 0.08,
-    metalness: 0.02,
-    transmission: 0.72,
-    thickness: 0.32,
-    ior: 1.45,
+    color: 0xdff6ff,
+    roughness: 0.03,
+    metalness: 0,
+    transmission: 0.96,
+    thickness: 0.55,
+    ior: 1.48,
     transparent: true,
-    opacity: 0.85,
-    clearcoat: 0.8,
-    clearcoatRoughness: 0.12,
-    envMapIntensity: 1.05,
+    opacity: 0.22,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.5,
     side: THREE.DoubleSide,
+    depthWrite: false,
   });
 }
 
-function liquid(color: number, opacity = 0.58): THREE.MeshPhysicalMaterial {
+function liquid(color: number, opacity = 0.72): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.12,
-    metalness: 0.02,
+    roughness: 0.06,
+    metalness: 0,
     transparent: true,
     opacity,
-    transmission: 0.28,
-    thickness: 0.18,
-    clearcoat: 0.4,
+    transmission: Math.max(0.08, 0.55 - opacity * 0.4),
+    thickness: 0.35,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.08,
+    attenuationColor: new THREE.Color(color),
+    attenuationDistance: 0.6,
+    depthWrite: false,
   });
 }
 
@@ -150,10 +155,13 @@ function makeLabel(text: string, color = "#ffffff"): THREE.Sprite {
   const ctx = canvas.getContext("2d");
   if (ctx) {
     ctx.clearRect(0, 0, 320, 88);
-    ctx.fillStyle = "#1a6574";
+    ctx.shadowColor = "rgba(13, 148, 136, 0.4)";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#0d9488";
     roundRect(ctx, 18, 16, 284, 56, 28);
     ctx.fill();
-    ctx.font = "700 28px Tomorrow, sans-serif";
+    ctx.shadowBlur = 0;
+    ctx.font = "800 32px Tomorrow, sans-serif";
     ctx.fillStyle = color;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -202,7 +210,7 @@ function addLights(scene: THREE.Scene): THREE.DirectionalLight {
 
 function addGround(group: THREE.Group): void {
   const disc = prep(
-    new THREE.Mesh(new THREE.CircleGeometry(3.15, 96), matte(0xd7f3f7, { roughness: 1 })),
+    new THREE.Mesh(new THREE.CircleGeometry(3.15, 96), matte(0xeaf6fb, { roughness: 1 })),
     false,
   );
   disc.rotation.x = -Math.PI / 2;
@@ -210,18 +218,18 @@ function addGround(group: THREE.Group): void {
 
   const halo = new THREE.Mesh(
     new THREE.RingGeometry(2.35, 3.15, 96),
-    new THREE.MeshBasicMaterial({ color: 0xc5ebf1, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ color: 0xb9e8f5, transparent: true, opacity: 0.42, side: THREE.DoubleSide }),
   );
   halo.rotation.x = -Math.PI / 2;
   halo.position.y = 0.003;
   group.add(halo);
 
-  const lip = prep(new THREE.Mesh(new RoundedBoxGeometry(2.42, 0.05, 1.3, 5, 0.05), metal(TEAL, { roughness: 0.42 })));
+  const lip = prep(new THREE.Mesh(new RoundedBoxGeometry(2.42, 0.05, 1.3, 5, 0.05), metal(0x14b8a6, { roughness: 0.36 })));
   lip.position.y = 0.055;
   group.add(lip);
 
   const table = prep(
-    new THREE.Mesh(new RoundedBoxGeometry(2.34, 0.08, 1.22, 5, 0.055), matte(0xf7fcfd, { roughness: 0.28, metalness: 0.08 })),
+    new THREE.Mesh(new RoundedBoxGeometry(2.34, 0.08, 1.22, 5, 0.055), matte(0xffffff, { roughness: 0.22, metalness: 0.06 })),
   );
   table.position.y = 0.1;
   group.add(table);
@@ -430,75 +438,86 @@ function rustingScene(): SceneApi {
   addGround(group);
   blob(group, 0, 0, 0.95, 0.4);
 
-  const rack = prep(new THREE.Mesh(new RoundedBoxGeometry(1.72, 0.08, 0.42, 4, 0.03), metal()));
+  const rackMat = metal(0x14b8a6, { roughness: 0.28, metalness: 0.55 });
+  const rack = prep(new THREE.Mesh(new RoundedBoxGeometry(1.78, 0.1, 0.48, 5, 0.04), rackMat));
   rack.position.set(0, 0.42, 0);
-  const legL = prep(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.26, 4, 12), metal()));
-  const legR = prep(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.26, 4, 12), metal()));
-  legL.position.set(-0.72, 0.28, 0);
-  legR.position.set(0.72, 0.28, 0);
-  group.add(rack, legL, legR);
+  const shelf = prep(new THREE.Mesh(new RoundedBoxGeometry(1.78, 0.045, 0.48, 5, 0.04), rackMat));
+  shelf.position.set(0, 0.72, 0);
+  const legL = prep(new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.28, 4, 12), rackMat));
+  const legR = prep(new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.28, 4, 12), rackMat));
+  legL.position.set(-0.74, 0.28, 0);
+  legR.position.set(0.74, 0.28, 0);
+  group.add(rack, shelf, legL, legR);
 
   const rusts: THREE.MeshStandardMaterial[] = [];
   const nails: THREE.Group[] = [];
+  // A: open + air/water (bright blue) · B: closed + oil layer (amber) · C: closed + dry/clear (almost clear)
+  const waterColors = [0x4fc3ff, 0x7ad7ff, 0xf2fbff];
+  const waterOpacity = [0.78, 0.7, 0.16];
+  const waterHeights = [0.28, 0.34, 0.3];
 
   ["A", "B", "C"].forEach((label, i) => {
     const x = -0.52 + i * 0.52;
-    const hole = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.09, 20), matte(0x1a5562, { roughness: 0.6 })));
+    const hole = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.1, 24), matte(0x0d7377, { roughness: 0.55 })));
     hole.position.set(x, 0.46, 0);
     group.add(hole);
 
-    const tube = makeTube(0.11, 0.7);
-    tube.position.set(x, 0.22, 0);
+    const tube = makeTube(0.115, 0.74);
+    tube.position.set(x, 0.2, 0);
     group.add(tube);
 
-    const waterColors = [0x7ad7ff, 0xffc857, 0xe8f8ff];
-    const waterOpacity = [0.62, 0.55, 0.18];
+    const h = waterHeights[i];
     const water = prep(
-      new THREE.Mesh(
-        new THREE.CylinderGeometry(0.095, 0.095, 0.32, 24),
-        liquid(waterColors[i], waterOpacity[i]),
-      ),
+      new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, h, 28), liquid(waterColors[i], waterOpacity[i])),
       false,
     );
-    water.position.set(x, 0.4, 0);
+    water.position.set(x, 0.22 + h / 2, 0);
     group.add(water);
 
-    const oil = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.045, 24), liquid(0xffb000, 0.82)), false);
-    oil.position.set(x, 0.58, 0);
+    const oil = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.055, 28), liquid(0xffb000, 0.9)), false);
+    oil.position.set(x, 0.22 + h + 0.03, 0);
     oil.visible = i === 1;
     group.add(oil);
 
-    const cork = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.08, 16), matte(0xc4a06a, { roughness: 0.85 })));
-    cork.position.set(x, 0.96, 0);
+    const cork = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.112, 0.09, 18), matte(0xd4a574, { roughness: 0.82 })));
+    cork.position.set(x, 0.98, 0);
     cork.visible = i !== 0;
     group.add(cork);
 
     const nail = makeNail();
-    nail.position.set(x, 0.42, 0);
+    nail.position.set(x, 0.44, 0);
     group.add(nail);
     nails.push(nail);
 
-    const rustMat = new THREE.MeshStandardMaterial({ color: 0x8a3a1c, roughness: 0.95, metalness: 0.1, transparent: true, opacity: 0 });
-    const rust = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.36, 10), rustMat), false);
-    rust.position.set(x, 0.42, 0);
+    const rustMat = new THREE.MeshStandardMaterial({
+      color: 0xc45a1a,
+      roughness: 0.95,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0,
+      emissive: 0x6a2208,
+      emissiveIntensity: 0.15,
+    });
+    const rust = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.38, 12), rustMat), false);
+    rust.position.set(x, 0.44, 0);
     group.add(rust);
     rusts.push(rustMat);
 
-    const tag = makeLabel(label);
-    tag.scale.set(0.42, 0.16, 1);
-    tag.position.set(x, 1.12, 0.02);
+    const tag = makeLabel(label, "#ffffff");
+    tag.scale.set(0.38, 0.15, 1);
+    tag.position.set(x, 1.18, 0.04);
     group.add(tag);
 
     if (i === 2) {
       for (let p = 0; p < 5; p += 1) {
-        const pellet = prep(new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), matte(0xf4f7f8, { roughness: 0.9 })));
-        pellet.position.set(x + (p - 2) * 0.03, 0.2, (p % 2) * 0.03);
+        const pellet = prep(new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), matte(0xffffff, { roughness: 0.55 })));
+        pellet.position.set(x + (p - 2) * 0.032, 0.22, (p % 2) * 0.028);
         group.add(pellet);
       }
     }
   });
 
-  addEasel(group, "/images/poster-rust.jpg", 0.92, -0.32, 0.88);
+  addEasel(group, "/images/poster-rust.jpg", 1.05, -0.28, 0.88);
 
   return {
     group,
@@ -506,7 +525,7 @@ function rustingScene(): SceneApi {
       const s = sim as RustingSim;
       (["a", "b", "c"] as const).forEach((key, i) => {
         const amt = rustAmount(s, key);
-        rusts[i].opacity = amt;
+        rusts[i].opacity = Math.min(1, amt * 1.15);
         nails[i].scale.setScalar(1 - amt * 0.04);
       });
     },

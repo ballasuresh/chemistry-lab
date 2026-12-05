@@ -451,17 +451,19 @@ function rustingScene(): SceneApi {
     tube.position.set(x, 0.22, 0);
     group.add(tube);
 
+    const waterColors = [0x7ad7ff, 0xffc857, 0xe8f8ff];
+    const waterOpacity = [0.62, 0.55, 0.18];
     const water = prep(
       new THREE.Mesh(
         new THREE.CylinderGeometry(0.095, 0.095, 0.32, 24),
-        liquid(i === 2 ? 0xeaf6f8 : 0x5eb6d6, i === 2 ? 0.12 : 0.5),
+        liquid(waterColors[i], waterOpacity[i]),
       ),
       false,
     );
     water.position.set(x, 0.4, 0);
     group.add(water);
 
-    const oil = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.045, 24), liquid(0xd4b45a, 0.7)), false);
+    const oil = prep(new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.045, 24), liquid(0xffb000, 0.82)), false);
     oil.position.set(x, 0.58, 0);
     oil.visible = i === 1;
     group.add(oil);
@@ -552,7 +554,8 @@ function displacementScene(): SceneApi {
     group,
     update(sim, time) {
       const s = sim as DisplacementSim;
-      const colors: Record<string, number> = { cuso4: 0x2a6db4, feso4: 0x6aa56a, znso4: 0xd5e4e8 };
+      const colors: Record<string, number> = { cuso4: 0x2f7dff, feso4: 0x3dcc7a, znso4: 0xb8e4f4 };
+      const afterColors: Record<string, number> = { cuso4: 0xb8e4f4, feso4: 0x9fd0ff, znso4: 0xd9eef7 };
       const metalCol: Record<string, number> = { zn: 0xb8c0c8, fe: 0x8a9098, cu: 0xb87333, ag: 0xe4e8ec };
       (fluid.material as THREE.MeshPhysicalMaterial).color.setHex(colors[s.solution]);
       (meniscus.material as THREE.MeshPhysicalMaterial).color.setHex(colors[s.solution]);
@@ -561,8 +564,9 @@ function displacementScene(): SceneApi {
       coat.position.y = s.dipped ? 0.3 : 0.72;
       const yes = doesReact(s.metal, s.solution);
       coatMat.opacity = yes ? s.progress : 0;
-      if (s.solution === "cuso4" && yes) {
-        (fluid.material as THREE.MeshPhysicalMaterial).color.lerp(new THREE.Color(0xd5e4e8), s.progress * 0.85);
+      if (yes) {
+        (fluid.material as THREE.MeshPhysicalMaterial).color.lerp(new THREE.Color(afterColors[s.solution]), s.progress * 0.9);
+        (meniscus.material as THREE.MeshPhysicalMaterial).color.lerp(new THREE.Color(afterColors[s.solution]), s.progress * 0.9);
       }
       bubbles.forEach((b, i) => {
         b.visible = s.dipped && yes && s.progress > 0.08;
@@ -732,15 +736,16 @@ function electrolyteScene(): SceneApi {
     update(sim, time) {
       const s = sim as ElectrolyteSim;
       const colors: Record<string, number> = {
-        distilled: 0xd7eef3,
-        tap: 0x9fd0e0,
-        salt: 0xb9d7ee,
-        sugar: 0xe8d9a8,
-        lemon: 0xe4d06a,
-        oil: 0xc4a24a,
-        acid: 0xe8b67a,
+        distilled: 0xe8f8ff,
+        tap: 0x7ad7ff,
+        salt: 0x9fd0ff,
+        sugar: 0xffd9a8,
+        lemon: 0xffe566,
+        oil: 0xffc857,
+        acid: 0xff9f68,
       };
-      (fluid.material as THREE.MeshPhysicalMaterial).color.setHex(s.plating ? 0x2a6db4 : colors[s.liquid]);
+      (fluid.material as THREE.MeshPhysicalMaterial).color.setHex(s.plating ? 0x2f7dff : colors[s.liquid]);
+      (fluid.material as THREE.MeshPhysicalMaterial).opacity = s.liquid === "distilled" ? 0.22 : s.liquid === "oil" ? 0.78 : 0.58;
       const glow = s.power ? conducts(s.liquid) : 0;
       ledMat.emissiveIntensity = 0.12 + glow * 2.6;
       ledMat.color.set(glow > 0.15 ? 0x7ef0ff : 0x8aa0a8);

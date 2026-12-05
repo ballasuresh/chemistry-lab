@@ -240,8 +240,38 @@ function statsHtml(live: LiveView): string {
     .join("")}</dl>`;
 }
 
-function chip(id: string, label: string, selected: boolean, action: string): string {
-  return `<button type="button" class="${selected ? "selected" : ""}" data-action="${action}" data-value="${id}">${esc(label)}</button>`;
+function chip(id: string, label: string, selected: boolean, action: string, extraClass = ""): string {
+  const klass = ["liquid-chip", extraClass || id, selected ? "selected" : ""].filter(Boolean).join(" ");
+  return `<button type="button" class="${klass}" data-action="${action}" data-value="${id}">${esc(label)}</button>`;
+}
+
+function recordTable(lang: Lang, live: LiveView, note: string): string {
+  const rows = live.stats.length
+    ? live.stats
+        .map((s, i) => {
+          const tone = live.meters[i]?.tone ?? "oxygen";
+          return `<tr>
+            <td class="tone"><span class="dot swatch ${tone}" aria-hidden="true"></span>${esc(s.label)}</td>
+            <td id="stat-${s.id}">${esc(s.value)}</td>
+            <td>${esc(i === 0 ? note : "—")}</td>
+          </tr>`;
+        })
+        .join("")
+    : `<tr><td colspan="3">${esc(live.status)}</td></tr>`;
+  return `
+    <div class="record-table-wrap">
+      <p class="exp-label">${esc(t(shell.recordTitle, lang))}</p>
+      <table class="record-table">
+        <thead>
+          <tr>
+            <th>${esc(t(shell.recordWhat, lang))}</th>
+            <th>${esc(t(shell.recordNow, lang))}</th>
+            <th>${esc(t(shell.recordNote, lang))}</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
 }
 
 function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
@@ -290,7 +320,7 @@ function testControls(labId: LabId, sim: AnySim, lang: Lang): string {
       const sols: SolutionId[] = ["cuso4", "feso4", "znso4"];
       return `
         <p class="now">${esc(t(c.pickMetal, lang))}</p>
-        <div class="chip-row">${metals.map((id) => chip(id, t(c[id], lang), s.metal === id, "metal")).join("")}</div>
+        <div class="chip-row">${metals.map((id) => chip(id, t(c[id], lang), s.metal === id, "metal", "")).join("")}</div>
         <p class="now">${esc(t(c.pickSolution, lang))}</p>
         <div class="chip-row">${sols.map((id) => chip(id, t(c[id], lang), s.solution === id, "solution")).join("")}</div>
         <div class="actions"><button type="button" class="primary" data-action="dip">3. ${esc(t(c.dip, lang))}</button></div>`;
@@ -367,16 +397,24 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
     ${webglFailed ? `<p class="webgl-note">${esc(t(shell.webgl, lang))}</p>` : ""}
     <p class="kicker">${esc(t(copy.testKicker, lang))}</p>
     <p class="help">${esc(helpFor("test", lang))}</p>
-    <p class="lead">${esc(t(copy.testBody, lang))}</p>
-    ${todosHtml(labId, sim, lang)}
-    ${testControls(labId, sim, lang)}
-    <p class="status" id="status">${esc(live.status)}</p>
-    ${statsHtml(live)}
-    ${metersHtml(live)}
-    <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
-    <div class="actions">
-      <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
+    <div class="experiment-board">
+      <section class="exp-question">
+        <p class="exp-label">${esc(t(shell.questionBox, lang))}</p>
+        <p class="lead">${esc(t(copy.testBody, lang))}</p>
+        ${todosHtml(labId, sim, lang)}
+        <p class="status" id="status">${esc(live.status)}</p>
+        <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
+      </section>
+      <section class="exp-controls">
+        <p class="exp-label">${esc(t(shell.doButtons, lang))}</p>
+        ${testControls(labId, sim, lang)}
+        <div class="actions">
+          <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
+        </div>
+      </section>
     </div>
+    ${recordTable(lang, live, live.explain || t(copy.need, lang))}
+    ${metersHtml(live)}
     <p class="hint" id="need-swing"${live.proofReady ? " hidden" : ""}>${esc(t(shell.proofWait, lang))}</p>
     <p class="ready-note" id="ready-note"${live.proofReady ? "" : " hidden"}>${esc(t(shell.proofGo, lang))}</p>
     <button type="button" class="primary" data-action="prove"${live.proofReady ? "" : " disabled"}>${esc(t(shell.showProof, lang))}</button>

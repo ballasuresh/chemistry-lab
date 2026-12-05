@@ -44,10 +44,12 @@ export function isSubject(value: string | null): value is SubjectId {
   return !!value && (SUBJECT_IDS as readonly string[]).includes(value);
 }
 
-const LANG_KEY = "life-sim-labs-lang";
-const PROGRESS_KEY = "life-sim-labs-progress";
+const LANG_KEY = "ainestham-labs-lang";
+const PROGRESS_KEY = "ainestham-labs-progress";
 const LEGACY_LANG_KEY = "chemistry-lab-lang";
 const LEGACY_PROGRESS_KEY = "chemistry-lab-progress";
+const LEGACY_LANG_KEY_2 = "life-sim-labs-lang";
+const LEGACY_PROGRESS_KEY_2 = "life-sim-labs-progress";
 
 function memoryStore(): Storage {
   const map = new Map<string, string>();
@@ -89,7 +91,7 @@ const storage = store();
 export function loadLang(search: string): Lang {
   const fromUrl = new URLSearchParams(search).get("lang");
   if (isLang(fromUrl)) return fromUrl;
-  const saved = storage.getItem(LANG_KEY) ?? storage.getItem(LEGACY_LANG_KEY);
+  const saved = storage.getItem(LANG_KEY) ?? storage.getItem(LEGACY_LANG_KEY) ?? storage.getItem(LEGACY_LANG_KEY_2);
   if (isLang(saved)) {
     storage.setItem(LANG_KEY, saved);
     return saved;
@@ -103,7 +105,7 @@ export function saveLang(lang: Lang): void {
 
 export function loadProgress(): Partial<Record<LabId, { completed: boolean; score: number; maxScore: number }>> {
   try {
-    const raw = storage.getItem(PROGRESS_KEY) ?? storage.getItem(LEGACY_PROGRESS_KEY);
+    const raw = storage.getItem(PROGRESS_KEY) ?? storage.getItem(LEGACY_PROGRESS_KEY) ?? storage.getItem(LEGACY_PROGRESS_KEY_2);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object") return {};
@@ -123,7 +125,7 @@ export function saveProgress(
 
 export function report(event: string, payload: Record<string, unknown> = {}): void {
   const parentOrigin = new URLSearchParams(window.location.search).get("parentOrigin");
-  const message = { source: "life-sim-labs", event, ...payload };
+  const message = { source: "ainestham-labs", event, ...payload };
   try {
     window.parent?.postMessage(message, parentOrigin || "*");
   } catch {

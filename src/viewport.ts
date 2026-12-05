@@ -19,12 +19,12 @@ type SceneApi = {
 type Frame = { radius: number; phi: number; theta: number; lookY: number };
 
 const FRAMING: Record<LabId, Frame> = {
-  combustion: { radius: 2.95, phi: 1.08, theta: 0.48, lookY: 0.5 },
-  rusting: { radius: 3.05, phi: 1.02, theta: 0.5, lookY: 0.54 },
-  displacement: { radius: 2.75, phi: 1.04, theta: 0.48, lookY: 0.52 },
-  fuels: { radius: 3.35, phi: 1.1, theta: 0.42, lookY: 0.55 },
-  electrolyte: { radius: 2.8, phi: 1.04, theta: 0.46, lookY: 0.52 },
-  fibres: { radius: 2.95, phi: 1.06, theta: 0.42, lookY: 0.46 },
+  combustion: { radius: 2.55, phi: 1.05, theta: 0.42, lookY: 0.52 },
+  rusting: { radius: 2.65, phi: 1.0, theta: 0.45, lookY: 0.56 },
+  displacement: { radius: 2.35, phi: 1.02, theta: 0.42, lookY: 0.54 },
+  fuels: { radius: 2.9, phi: 1.06, theta: 0.38, lookY: 0.58 },
+  electrolyte: { radius: 2.4, phi: 1.02, theta: 0.4, lookY: 0.54 },
+  fibres: { radius: 2.55, phi: 1.03, theta: 0.38, lookY: 0.48 },
   ...EXTRA_FRAMING,
 };
 

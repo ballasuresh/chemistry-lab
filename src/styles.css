@@ -255,8 +255,8 @@ a:focus-visible {
 
 .app.lab-mode .viewport {
   flex: 0 0 auto;
-  height: min(58vh, 560px);
-  min-height: 300px;
+  height: min(74vh, 760px);
+  min-height: 420px;
   position: relative;
   z-index: 1;
 }
@@ -487,8 +487,8 @@ h1 {
   border: 2px solid #14b8a6aa;
   box-shadow: var(--shadow-lift), inset 0 1px 0 #ffffffee;
   flex: 0 0 auto;
-  height: min(56vh, 560px);
-  min-height: 280px;
+  height: min(68vh, 680px);
+  min-height: 360px;
 }
 
 .viewport canvas {
@@ -1447,7 +1447,7 @@ input[type="range"]::-moz-range-thumb {
 
 .card-photo {
   width: 100%;
-  height: 150px;
+  height: 200px;
   object-fit: contain;
   object-position: center;
   display: block;
@@ -1692,8 +1692,8 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .viewport {
-    height: min(44dvh, 420px);
-    min-height: 220px;
+    height: min(52dvh, 480px);
+    min-height: 260px;
   }
 
   .app.lab-mode header {
@@ -1701,8 +1701,12 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .app.lab-mode .viewport {
-    height: min(42dvh, 400px);
-    min-height: 220px;
+    height: min(56dvh, 520px);
+    min-height: 280px;
+  }
+
+  .card-photo {
+    height: 170px;
   }
 
   .app.lab-mode .stage {
@@ -1774,13 +1778,13 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .viewport {
-    height: min(50vh, 420px);
-    min-height: 200px;
+    height: min(58vh, 520px);
+    min-height: 260px;
   }
 
   .app.lab-mode .viewport {
-    height: min(56vh, 480px);
-    min-height: 220px;
+    height: min(64vh, 560px);
+    min-height: 300px;
   }
 
   .steps li {
@@ -1792,8 +1796,12 @@ input[type="range"]::-moz-range-thumb {
 
 @media (min-width: 1100px) {
   .app.lab-mode .viewport {
-    height: min(62vh, 600px);
-    min-height: 360px;
+    height: min(78vh, 820px);
+    min-height: 480px;
+  }
+
+  .card-photo {
+    height: 220px;
   }
 }
 

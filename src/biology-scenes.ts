@@ -22,12 +22,12 @@ export interface BiologyScene {
 }
 
 export const BIOLOGY_FRAMING: Record<BiologyLabId, { radius: number; phi: number; theta: number; lookY: number }> = {
-  cell: { radius: 2.95, phi: 1.05, theta: 0.32, lookY: 0.52 },
-  microbes: { radius: 2.95, phi: 1.06, theta: 0.28, lookY: 0.5 },
-  crops: { radius: 3.1, phi: 1.08, theta: 0.22, lookY: 0.44 },
-  reproduce: { radius: 3.0, phi: 1.05, theta: 0.36, lookY: 0.47 },
-  conserve: { radius: 3.15, phi: 1.1, theta: 0.18, lookY: 0.52 },
-  pollution: { radius: 3.0, phi: 1.05, theta: 0.32, lookY: 0.5 },
+  cell: { radius: 2.55, phi: 1.02, theta: 0.28, lookY: 0.54 },
+  microbes: { radius: 2.55, phi: 1.03, theta: 0.24, lookY: 0.52 },
+  crops: { radius: 2.7, phi: 1.05, theta: 0.2, lookY: 0.46 },
+  reproduce: { radius: 2.6, phi: 1.02, theta: 0.32, lookY: 0.49 },
+  conserve: { radius: 2.75, phi: 1.06, theta: 0.16, lookY: 0.54 },
+  pollution: { radius: 2.6, phi: 1.02, theta: 0.28, lookY: 0.52 },
 };
 
 function matte(color: number): THREE.MeshStandardMaterial {

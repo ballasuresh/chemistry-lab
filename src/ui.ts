@@ -13,7 +13,6 @@ import { primaryAdjust } from "./lab-adjust";
 
 export const DEMO_LAB: LabId = "stars";
 
-const PHASES = ["discover", "predict", "prepare", "test", "observe", "prove", "quiz"] as const;
 
 const POSTERS: Record<LabId, string> = {
   fibres: "/images/poster-fibres.jpg",
@@ -78,15 +77,6 @@ export function todoState(labId: LabId, sim: AnySim): { id: TodoId; done: boolea
   }
 }
 
-function stepClass(phase: Phase, current: Phase): string {
-  const order = ["discover", "predict", "prepare", "test", "observe", "prove", "quiz", "done"];
-  const a = order.indexOf(phase);
-  const b = order.indexOf(current === "done" ? "quiz" : current);
-  if (phase === current) return "current";
-  if (a < b || current === "done") return "done";
-  return "";
-}
-
 function helpFor(phase: Phase, lang: Lang): string {
   if (phase === "discover") return t(shell.discoverTitle, lang);
   if (phase === "predict") return t(shell.coachPredict, lang);
@@ -147,14 +137,26 @@ function observationsTable(lang: Lang, lesson: LessonState): string {
     </div>`;
 }
 
+const FOUR_LABELS = {
+  prove: { en: "Prove", te: "నిరూపించండి", hi: "सिद्ध करें" } as Record<Lang, string>,
+};
+
 export function renderHeader(lang: Lang, lesson: LessonState | null, subject: SubjectId | null): string {
   const copy = lesson ? labs[lesson.labId] : null;
+  const FOUR: { id: "predict" | "test" | "prove" | "quiz"; label: Record<Lang, string> }[] = [
+    { id: "predict", label: { en: "Predict", te: "ఊహించండి", hi: "अनुमान लगाएँ" } },
+    { id: "test", label: { en: "Test", te: "పరీక్షించండి", hi: "परीक्षण करें" } },
+    { id: "prove", label: { en: "Prove", te: "నిరూపించండి", hi: "सिद्ध करें" } },
+    { id: "quiz", label: { en: "Quiz", te: "క్విజ్", hi: "प्रश्नोत्तरी" } },
+  ];
+  const groupOf = (ph: Phase): number =>
+    ph === "discover" || ph === "predict" ? 0 : ph === "prepare" || ph === "test" || ph === "observe" ? 1 : ph === "prove" ? 2 : 3;
   const steps = lesson
-    ? `<ol class="steps" aria-label="${esc(t(shell.howTitle, lang))}">
-        ${PHASES.map((phase, i) => {
-          const on = stepClass(phase, lesson.phase);
-          const current = phase === lesson.phase || (lesson.phase === "done" && phase === "quiz");
-          return `<li${on ? ` class="${on}"` : ""}${current ? ' aria-current="step"' : ""}><span class="num">${i + 1}</span>${esc(t(shell.steps[phase], lang))}</li>`;
+    ? `<ol class="steps steps-four" aria-label="${esc(t(shell.howTitle, lang))}">
+        ${FOUR.map((st, i) => {
+          const g = groupOf(lesson.phase);
+          const on = i === g ? "current" : i < g ? "done" : "";
+          return `<li${on ? ` class="${on}"` : ""}${i === g ? ' aria-current="step"' : ""}>${esc(st.label[lang])}</li>`;
         }).join("")}
       </ol>`
     : "";
@@ -499,7 +501,8 @@ function predictPanel(labId: LabId, lang: Lang, pending: string | null): string 
     <p class="kicker">${esc(t(copy.predictKicker, lang))}</p>
     <p class="help">${esc(helpFor("predict", lang))}</p>
     ${labMoment(labId, lang, t(copy.job, lang), t(copy.hook, lang), t(copy.predictNow, lang))}
-    <p class="lead">${esc(t(copy.predictBody, lang))}</p>
+    <p class="lead">${esc(t(copy.hook, lang))}</p>
+    <p class="now">${esc(t(copy.predictBody, lang))}</p>
     <div class="choices" role="radiogroup" aria-label="${esc(t(copy.predictGroup, lang))}">${choicesHtml(copy, lang, labId, pending)}</div>
     <p class="now">${esc(t(copy.predictNow, lang))}</p>
     <button type="button" class="primary" data-action="lock"${pending ? "" : " disabled"}>${esc(t(shell.lock, lang))}</button>
@@ -519,7 +522,7 @@ function todosHtml(labId: LabId, sim: AnySim, lang: Lang): string {
   return `<p class="kicker">${esc(t(shell.tryList, lang))}</p><ul class="todo-list">${items}</ul>`;
 }
 
-function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglFailed: boolean): string {
+function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglFailed: boolean, lesson: LessonState): string {
   const copy = labs[labId];
   const look = live.explain || t(copy.need, lang);
   return `
@@ -536,55 +539,22 @@ function testPanel(labId: LabId, lang: Lang, sim: AnySim, live: LiveView, webglF
         ${todosHtml(labId, sim, lang)}
         <p class="status" id="status">${esc(live.status)}</p>
         <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
-        <div class="explain-card" id="live-explain-wrap">
-          <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
-          <p class="explain" id="explain">${esc(look)}</p>
-        </div>
       </section>
       <section class="exp-controls">
         <p class="exp-label">${esc(t(shell.doButtons, lang))}</p>
         ${testControls(labId, sim, lang)}
         <div class="actions">
+          <button type="button" data-action="record-trial">${esc(t(shell.recordTrial, lang))}</button>
           <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
         </div>
       </section>
     </div>
-    ${recordTable(lang, live, look)}
+    ${observationsTable(lang, lesson)}
+    ${recordTable(lang, live, "—")}
     ${metersHtml(live)}
     <p class="hint" id="need-swing"${live.proofReady ? " hidden" : ""}>${esc(t(shell.proofWait, lang))}</p>
     <p class="ready-note" id="ready-note"${live.proofReady ? "" : " hidden"}>${esc(t(shell.proofGo, lang))}</p>
-    <button type="button" class="primary" data-action="to-observe"${live.proofReady ? "" : " disabled"}>${esc(t(shell.nextMission, lang))} · ${esc(t(shell.steps.observe, lang))}</button>
-  `;
-}
-
-function observePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, live: LiveView): string {
-  const copy = labs[labId];
-  const look = live.explain || t(copy.need, lang);
-  const ready = lesson.trials.length >= 1;
-  return `
-    ${missionBanner(labId, lang)}
-    <p class="kicker">${esc(t(shell.steps.observe, lang))}</p>
-    <p class="help">${esc(helpFor("observe", lang))}</p>
-    ${imageGuide(labId, lang)}
-    ${labMoment(labId, lang, t(shell.observeTitle, lang), look, t(copy.need, lang))}
-    <p class="status" id="status">${esc(live.status)}</p>
-    <p class="formula" id="formula-live">${esc(live.formulaLive)}</p>
-    <div class="explain-card" id="live-explain-wrap">
-      <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
-      <p class="explain" id="explain">${esc(look)}</p>
-    </div>
-    <section class="exp-controls">
-      <p class="exp-label">${esc(t(shell.doButtons, lang))}</p>
-      ${testControls(labId, sim, lang)}
-      <div class="actions">
-        <button type="button" class="primary" data-action="record-trial">${esc(t(shell.recordTrial, lang))}</button>
-        <button type="button" data-action="reset">${esc(t(shell.reset, lang))}</button>
-      </div>
-    </section>
-    ${observationsTable(lang, lesson)}
-    ${recordTable(lang, live, look)}
-    <p class="hint"${ready ? " hidden" : ""}>${esc(t(shell.needTrial, lang))}</p>
-    <button type="button" class="primary" data-action="prove"${ready ? "" : " disabled"}>${esc(t(shell.showProof, lang))}</button>
+    <button type="button" class="primary" data-action="prove"${live.proofReady ? "" : " disabled"}>${esc(FOUR_LABELS.prove[lang])} →</button>
   `;
 }
 
@@ -604,7 +574,6 @@ function provePanel(labId: LabId, lang: Lang, lesson: LessonState, sim: AnySim, 
         ? `<p class="prediction">${esc(fill(t(shell.youPredicted, lang), { choice }))} ${esc(t(ok ? shell.right : shell.wrong, lang))}</p>`
         : ""
     }
-    <p class="explain" id="explain">${esc(live.explain)}</p>
     ${statsHtml(live)}
     ${metersHtml(live)}
     <p class="formula">${esc(t(copy.formula, lang))}</p>
@@ -626,14 +595,6 @@ function quizPanel(labId: LabId, lang: Lang, lesson: LessonState): string {
         `<button type="button" class="choice${selected === i ? " selected" : ""}${selected !== null && i === key ? " is-correct" : ""}${selected !== null && selected === i && i !== key ? " is-wrong" : ""}" role="radio" data-option="${i}" aria-checked="${selected === i}">${esc(t(opt, lang))}</button>`,
     )
     .join("");
-  const explainHtml =
-    selected === null
-      ? ""
-      : `<div class="explain-card quiz-explain ${selected === key ? "is-ok" : "is-bad"}">
-          <p class="exp-label">${esc(t(shell.explainBox, lang))}</p>
-          <p class="explain-result"><strong>${esc(t(selected === key ? shell.correct : shell.incorrect, lang))}</strong></p>
-          <p class="explain">${esc(t(q.why, lang))}</p>
-        </div>`;
   return `
     <p class="kicker">${esc(t(shell.quizKicker, lang))}</p>
     <p class="help">${esc(helpFor("quiz", lang))}</p>
@@ -642,7 +603,6 @@ function quizPanel(labId: LabId, lang: Lang, lesson: LessonState): string {
       <p class="lead" id="q-prompt">${esc(t(q.prompt, lang))}</p>
       ${options}
     </div>
-    ${explainHtml}
     <button type="button" class="primary" data-action="next"${selected === null ? " disabled" : ""}>${esc(t(last ? shell.submit : shell.next, lang))}</button>
   `;
 }
@@ -660,7 +620,6 @@ function donePanel(labId: LabId, lang: Lang, lesson: LessonState): string {
       return `<li class="${ok ? "good" : "bad"}">
         <p>${esc(t(q.prompt, lang))}</p>
         <p><strong>${esc(t(ok ? shell.correct : shell.incorrect, lang))}</strong> · ${esc(t(shell.yourAnswer, lang))}: ${esc(label)}</p>
-        <p class="why"><strong>${esc(t(shell.explainBox, lang))}:</strong> ${esc(t(q.why, lang))}</p>
       </li>`;
     })
     .join("");
@@ -700,8 +659,8 @@ export function renderPanel(
   if (lesson.phase === "discover") return discoverPanel(lesson.labId, lang);
   if (lesson.phase === "predict") return predictPanel(lesson.labId, lang, pending);
   if (lesson.phase === "prepare") return preparePanel(lesson.labId, lang);
-  if (lesson.phase === "test") return testPanel(lesson.labId, lang, sim, live, webglFailed);
-  if (lesson.phase === "observe") return observePanel(lesson.labId, lang, lesson, sim, live);
+  if (lesson.phase === "test" || lesson.phase === "observe") return testPanel(lesson.labId, lang, sim, live, webglFailed, lesson);
+  
   if (lesson.phase === "prove") return provePanel(lesson.labId, lang, lesson, sim, live);
   if (lesson.phase === "quiz") return quizPanel(lesson.labId, lang, lesson);
   return donePanel(lesson.labId, lang, lesson);

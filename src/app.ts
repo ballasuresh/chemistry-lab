@@ -12,7 +12,7 @@ import { Viewport, drawLabFigure } from "./viewport";
 function freshLesson(labId: LabId): LessonState {
   return {
     labId,
-    phase: "discover",
+    phase: "predict",
     prediction: null,
     quizIndex: 0,
     answers: labs[labId].questions.map(() => null),
@@ -236,7 +236,7 @@ export function startApp(root: HTMLElement): void {
     });
     if (live.explain) setText("moment-look", live.explain);
     const proveBtn = panel.querySelector('[data-action="prove"]') as HTMLButtonElement | null;
-    if (proveBtn) proveBtn.disabled = !live.proofReady;
+    if (proveBtn && lesson.phase === "test") proveBtn.disabled = !live.proofReady;
     const need = panel.querySelector("#need-swing") as HTMLElement | null;
     if (need) need.hidden = live.proofReady;
     const ready = panel.querySelector("#ready-note") as HTMLElement | null;
@@ -386,7 +386,7 @@ export function startApp(root: HTMLElement): void {
       }
     }
     if (action === "lock" && pending && lesson.phase === "predict") {
-      lesson = { ...lesson, prediction: pending, phase: "prepare" };
+      lesson = { ...lesson, prediction: pending, phase: "test" };
       report("predicted", { lab: lesson.labId, prediction: pending, progress: 0.2 });
       paint(true);
       return;
@@ -396,10 +396,10 @@ export function startApp(root: HTMLElement): void {
       paint(true);
       return;
     }
-    if (action === "record-trial" && lesson.phase === "observe") {
+    if (action === "record-trial" && (lesson.phase === "test" || lesson.phase === "observe")) {
       const live = liveView(lesson.labId, sim, lang);
       const settings = live.stats.map((s) => `${s.label}: ${s.value}`).join(" · ") || live.status;
-      const result = live.explain || live.formulaLive || live.status;
+      const result = live.formulaLive || live.status;
       lesson = {
         ...lesson,
         trials: [...lesson.trials, { settings, result }],

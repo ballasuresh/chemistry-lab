@@ -1,0 +1,103 @@
+
+/* =====================================================================
+   4-step lab layout (Predict · Test · Prove · Quiz), modelled on the
+   AI Nestham app lab page: canvas left, task panel right, step pills
+   top-right. Loaded last.
+   ===================================================================== */
+
+.app.lab-mode .stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding-top: 12px;
+}
+
+.app.lab-mode .viewport,
+.app.lab-mode .stage > .viewport {
+  height: clamp(420px, calc(100dvh - 210px), 760px);
+  min-height: 420px;
+  position: sticky;
+  top: 12px;
+  margin-top: 0;
+}
+
+.app.lab-mode .panel {
+  margin-top: 0;
+  padding: 20px 20px 24px;
+  background: #f4fbfb;
+  border: 1px solid #d3e6e8;
+  border-radius: 18px;
+}
+
+/* Step pills: rounded, like the app */
+.app.lab-mode .steps-four { gap: 10px; }
+.app.lab-mode .steps-four li,
+.app.lab-mode .steps-four li.current,
+.app.lab-mode .steps-four li.done {
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 8px 20px;
+  font-size: 0.95rem;
+}
+.app.lab-mode .steps-four li { background: #fff; color: #2b7f86; border: 1px solid #cfe3e6; }
+.app.lab-mode .steps-four li.done { background: #e3f4f4; color: #1d6b70; border-color: #bfe0e0; }
+.app.lab-mode .steps-four li.current { background: #1f8a99; color: #fff; border-color: #1f8a99; }
+
+/* Task panel typography */
+.app.lab-mode .panel .kicker {
+  color: #1f7f8c;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+}
+.app.lab-mode .panel .lead {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #203344;
+}
+.app.lab-mode .panel .status,
+.app.lab-mode .panel .ready-note {
+  color: #1f7f8c;
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+.app.lab-mode .panel .mission-banner { padding: 12px 16px; border-radius: 12px; }
+.app.lab-mode .panel .mission-title { font-size: 1.1rem; }
+
+/* The duplicate bench figure inside the panel is not needed beside the 3D view */
+.app.lab-mode .panel .lab-moment,
+.app.lab-mode .panel .image-guide { display: none; }
+
+.app.lab-mode .panel .experiment-board { grid-template-columns: 1fr; }
+.app.lab-mode .panel .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app.lab-mode .panel .stats div {
+  background: #fff;
+  border: 1px solid #d9e8ea;
+  border-radius: 12px;
+  text-align: center;
+}
+.app.lab-mode .panel .stats dt { color: #3d7d86; }
+.app.lab-mode .panel .stats dd { color: #1d3b45; }
+.app.lab-mode .panel .primary { background: #1f8a99; border-color: #1f8a99; }
+
+@media (max-width: 960px) {
+  .app.lab-mode .stage { grid-template-columns: 1fr; gap: 12px; }
+  .app.lab-mode .viewport,
+  .app.lab-mode .stage > .viewport {
+    position: relative;
+    top: auto;
+    height: min(62vh, 520px);
+    min-height: 300px;
+  }
+}
+@media (max-width: 520px) {
+  .app.lab-mode .panel .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.lab-mode .steps-four li,
+  .app.lab-mode .steps-four li.current,
+  .app.lab-mode .steps-four li.done { padding: 6px 14px; min-height: 36px; font-size: 0.88rem; }
+}
+
+/* The panel sits beside the 3D view now, so the "scroll down" hint is not needed */
+.app.lab-mode .viewport::after { display: none; }
